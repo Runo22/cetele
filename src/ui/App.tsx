@@ -47,7 +47,13 @@ function Setup() {
     <main class="login">
       <h1>Çetele</h1>
       <p>Kurulum tamamlanmamış: <code>vault.json</code> yok.</p>
-      <p class="muted small">README'deki adımlarla token oluşturup vault'u üret.</p>
+      <p class="muted small">
+        README'deki adımlarla vault'u üretip <code>public/vault.json</code> olarak yükle. Yüklediysen GitHub Pages kaynağının
+        "GitHub Actions" olduğundan emin ol.
+      </p>
+      <button type="button" class="btn primary big" onClick={() => location.reload()}>
+        Tekrar dene
+      </button>
     </main>
   );
 }

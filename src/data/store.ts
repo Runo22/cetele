@@ -117,7 +117,8 @@ async function loadCache() {
 }
 
 async function fetchVault(): Promise<Vault | null> {
-  const res = await fetch(`${import.meta.env.BASE_URL}vault.json`, { cache: "no-store" });
+  // Sorgu parametresi, CDN'de önbelleğe alınmış eski bir 404'ün takılı kalmasını önler.
+  const res = await fetch(`${import.meta.env.BASE_URL}vault.json?t=${Date.now()}`, { cache: "no-store" });
   if (res.status === 404) return null;
   if (!res.ok) throw new TypeError("vault alınamadı");
   return (await res.json()) as Vault;
