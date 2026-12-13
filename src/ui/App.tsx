@@ -7,6 +7,7 @@ import { ListSettings } from "./ListSettings";
 import { ListView } from "./ListView";
 import { Login } from "./Login";
 import { useRoute } from "./router";
+import { Icon } from "./components";
 
 export function App() {
   const s = useApp();
@@ -65,7 +66,7 @@ function UpdatePrompt() {
         Yenile
       </button>
       <button type="button" class="icon-btn" aria-label="Kapat" onClick={() => setNeedRefresh(false)}>
-        ✕
+        <Icon name="close" />
       </button>
     </div>
   );

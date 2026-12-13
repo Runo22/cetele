@@ -1,7 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { useApp } from "../data/store";
 import type { Activity, ActivityStatus } from "../data/types";
-import { Chips, Segmented, Select, TopBar } from "./components";
+import { Chips, Icon, Segmented, Select, TopBar } from "./components";
 import { AddCategorySheet, NewActivitySheet } from "./create";
 import { go, href } from "./router";
 import { StatusBadge } from "./Status";
@@ -80,7 +80,7 @@ export function Activities({ status }: { status: ActivityStatus }) {
         })}
       </ul>
       <button type="button" class="fab" aria-label="Yapacaklara ekle" onClick={() => setSheet("new")}>
-        +
+        <Icon name="plus" />
       </button>
       {sheet === "cat" && <AddCategorySheet onClose={() => setSheet(null)} />}
       {sheet === "new" && <NewActivitySheet onClose={() => setSheet(null)} />}

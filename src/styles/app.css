@@ -17,6 +17,8 @@
   --star: #f59e0b;
   --star-empty: #ddd3c5;
   --radius: 14px;
+  --press: rgb(31 26 20 / 7%);
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 14'%3E%3Cpath d='M1.5 1.5L7 7l-5.5 5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 5%);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -41,6 +43,7 @@
     --accent-2: #fb923c;
     --accent-soft: #3d2414;
     --star-empty: #4a4238;
+    --press: rgb(255 255 255 / 8%);
     --shadow: none;
   }
 }
@@ -205,21 +208,38 @@ textarea {
 
 .back,
 .back-spacer {
-  min-width: 44px;
+  min-width: 72px;
   min-height: 44px;
-  display: grid;
-  place-items: center;
-  font-size: 34px;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--accent);
   text-decoration: none;
+}
+
+.back .icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.4;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex: none;
 }
 
 .icon-btn {
   min-width: 44px;
   min-height: 44px;
+  width: 44px;
+  height: 44px;
   border: 0;
-  background: none;
-  border-radius: 10px;
+  background: var(--bg-3);
+  border-radius: 50%;
   display: inline-grid;
   place-items: center;
   font-size: 20px;
@@ -347,6 +367,13 @@ textarea {
   flex: 1 1 auto;
 }
 
+.fab .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.4;
+  margin: auto;
+}
+
 .fab {
   position: fixed;
   right: calc(20px + var(--safe-r));
@@ -448,6 +475,76 @@ textarea {
   text-decoration: none;
   text-align: left;
   cursor: pointer;
+}
+
+/* Başka bir yere götüren satır ve kartlarda sağda ok: dokunulabilir olduğu belli olsun. */
+a.row::after,
+button.row::after,
+.card::after,
+.big-card::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 13px;
+  background: var(--muted);
+  opacity: 0.7;
+  -webkit-mask: var(--chev) no-repeat center / contain;
+  mask: var(--chev) no-repeat center / contain;
+}
+
+.card::after {
+  align-self: center;
+  margin-right: 14px;
+}
+
+.big-card {
+  position: relative;
+}
+
+.big-card::after {
+  position: absolute;
+  right: 16px;
+  top: 22px;
+}
+
+/* Basınca geri bildirim (iOS'ta hover yok). */
+.row,
+.card-body,
+.big-card,
+.grid tbody td {
+  transition: background-color 0.12s;
+}
+
+.row:active,
+.card-body:active,
+.big-card:active,
+.grid tbody tr:active td {
+  background-color: var(--press);
+}
+
+.btn,
+.chip,
+.icon-btn,
+.fab,
+.template,
+.segmented button {
+  transition: transform 0.1s, background-color 0.15s, opacity 0.15s;
+}
+
+.btn:active:not(:disabled),
+.chip:active,
+.icon-btn:active,
+.fab:active,
+.template:active,
+.segmented button:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
+.hint {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .row-emoji {
@@ -924,8 +1021,12 @@ textarea {
 }
 
 .card-sub.faded {
-  opacity: 0.6;
-  font-style: italic;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--line);
 }
 
 .card-preview {
@@ -989,7 +1090,7 @@ textarea {
 }
 
 .grid .row-open {
-  color: var(--text);
+  color: var(--accent);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;

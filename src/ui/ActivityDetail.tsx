@@ -3,7 +3,7 @@ import { dispatch, useApp } from "../data/store";
 import { today } from "../data/ids";
 import type { ActivityPatch } from "../data/ops";
 import type { Activity, Price } from "../data/types";
-import { CommentsBlock, EditText, RatingsBlock, SafeLink, Select, Sheet, StarInput, TopBar, confirmAction } from "./components";
+import { CommentsBlock, EditText, RatingsBlock, SafeLink, Select, Sheet, StarInput, TopBar, confirmAction, Icon } from "./components";
 import { NewListSheet, PRICES } from "./create";
 import { peopleOf } from "./people";
 import { go, href } from "./router";
@@ -70,6 +70,8 @@ export function ActivityDetail({ id }: { id: string }) {
           )}
         </div>
 
+        <section class="block">
+          <h3>Bilgiler</h3>
         <div class="row-2">
           <Select label="Kategori" value={a.category} options={cats.map((c) => ({ value: c.id, label: `${c.emoji} ${c.name}` }))} onChange={(v) => patch({ category: v })} />
           <Select
@@ -91,6 +93,7 @@ export function ActivityDetail({ id }: { id: string }) {
           </p>
         )}
         <EditText label="Not" multiline value={a.note} onSave={(v) => patch({ note: v })} />
+        </section>
 
         <section class="block">
           <h3>Ek alanlar</h3>
@@ -103,7 +106,7 @@ export function ActivityDetail({ id }: { id: string }) {
                 aria-label={`${k} alanını sil`}
                 onClick={() => confirmAction(`"${k}" alanı silinsin mi?`) && patch({ fields: { [k]: null } })}
               >
-                🗑
+                <Icon name="trash" />
               </button>
             </div>
           ))}

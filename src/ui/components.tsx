@@ -5,6 +5,40 @@ import { fmtScore, latestRating, trend } from "../data/ratings";
 import type { Comments, Person, PersonId, Rating } from "../data/types";
 import type { Target } from "../data/ops";
 
+// ---------- ikonlar ----------
+
+const ICONS = {
+  back: <path d="M15 5l-7 7 7 7" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
+  settings: (
+    <>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2.2" />
+      <circle cx="9" cy="17" r="2.2" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="12" cy="8" r="3.2" />
+      <path d="M5.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+    </>
+  ),
+  trash: <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5.5M14 11v5.5" />,
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+/** Basit çizgi ikonlar (currentColor). Emoji/glyph boyutları cihaza göre değiştiği için SVG. */
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      {ICONS[name]}
+    </svg>
+  );
+}
+
 // ---------- güvenli link ----------
 
 export const isHttp = (s: string) => /^https?:\/\/\S+$/i.test(s.trim());
@@ -45,7 +79,7 @@ export function Sheet(props: { title?: string; onClose: () => void; children: Co
           <div class="sheet-head">
             <h2>{props.title}</h2>
             <button type="button" class="icon-btn" aria-label="Kapat" onClick={close}>
-              ✕
+              <Icon name="close" />
             </button>
           </div>
         )}
@@ -133,6 +167,7 @@ export function RatingsBlock(props: {
     <section class="block">
       <h3>Puanım</h3>
       <StarInput value={mine?.score ?? null} onChange={props.onRate} label="Puanım" />
+      <p class="hint">Yıldızın sol yarısı yarım puan, sağ yarısı tam puan.</p>
       {others.map((p) => {
         const r = latestRating(ratings, p.id);
         const t = trend(ratings, p.id);
@@ -375,7 +410,8 @@ export function TopBar(props: { title: string; back?: string; right?: ComponentC
     <header class="topbar">
       {props.back ? (
         <a class="back" href={props.back} aria-label="Geri">
-          ‹
+          <Icon name="back" />
+          <span class="back-label">Geri</span>
         </a>
       ) : (
         <span class="back-spacer" />

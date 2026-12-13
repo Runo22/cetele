@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import { dispatch, useApp } from "../data/store";
 import type { ListPatch } from "../data/ops";
 import type { ColumnType } from "../data/types";
-import { EditText, Select, TopBar, Toggle, confirmAction } from "./components";
+import { EditText, Select, TopBar, Toggle, confirmAction, Icon } from "./components";
 import { AddColumnSheet, COLUMN_TYPES } from "./create";
 import { go, href } from "./router";
 import { StatusBadge } from "./Status";
@@ -102,7 +102,7 @@ export function ListSettings({ id }: { id: string }) {
                     void dispatch({ type: "deleteColumn", listId: l.id, columnId: c.id });
                 }}
               >
-                🗑
+                <Icon name="trash" />
               </button>
             </div>
           ))}

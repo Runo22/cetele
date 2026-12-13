@@ -2,7 +2,7 @@ import { useMemo, useState } from "preact/hooks";
 import { logout, useApp, type AppState } from "../data/store";
 import { lastRatedDate } from "../data/ratings";
 import type { ListFile } from "../data/types";
-import { Sheet, confirmAction, norm, relativeDay } from "./components";
+import { Icon, Sheet, confirmAction, norm, relativeDay } from "./components";
 import { NewActivitySheet, NewListSheet } from "./create";
 import { peopleOf } from "./people";
 import { href, type Route } from "./router";
@@ -84,7 +84,7 @@ export function Home() {
         <div class="topbar-right">
           <StatusBadge />
           <button type="button" class="icon-btn" aria-label="Hesap" onClick={() => setSheet("account")}>
-            ⋯
+            <Icon name="more" />
           </button>
         </div>
       </header>
@@ -144,7 +144,7 @@ export function Home() {
       )}
 
       <button type="button" class="fab" aria-label="Ekle" onClick={() => setSheet("menu")}>
-        +
+        <Icon name="plus" />
       </button>
 
       {sheet === "menu" && (

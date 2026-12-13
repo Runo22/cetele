@@ -4,7 +4,7 @@ import { newItemId, nowIso } from "../data/ids";
 import { average, fmtScore, isTried, lastRatedDate, latestRating, spread } from "../data/ratings";
 import { naturalCompare } from "../data/sort";
 import type { CellValue, Column, Item, ListFile, Person } from "../data/types";
-import { Chips, SafeLink, ScoreLine, Select, TopBar } from "./components";
+import { Chips, Icon, SafeLink, ScoreLine, Select, TopBar } from "./components";
 import { AddColumnSheet } from "./create";
 import { ItemSheet } from "./ItemSheet";
 import { emptyComments, peopleOf } from "./people";
@@ -83,7 +83,7 @@ export function ListView({ id, itemId }: { id: string; itemId: string | null }) 
           <>
             <StatusBadge />
             <a class="icon-btn" href={href({ name: "listSettings", id: l.id })} aria-label="Liste ayarları">
-              ⚙︎
+              <Icon name="settings" />
             </a>
           </>
         }
