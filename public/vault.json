@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000
+  },
+  "users": [
+    {
+      "salt": "GoJqtUW6oYnLxiQ5e59tTw==",
+      "iv": "3ruPn+FxwFJoGWAo",
+      "wrapped": "rkC7bBPR9g5BczMAFHhAacvRqwcRAQ2tkOEdvVvX/IH9kWjHrUzdRAFKPTcrv/PZ3Qd7ZYMVzF42mvXQXXHlvCBmxgvNPtiT8ux3RzhvbZxT4Q=="
+    },
+    {
+      "salt": "XeiYlE5gvQIhgwm6i2Q6xg==",
+      "iv": "FzDgqoh6ElWYSi2G",
+      "wrapped": "f8PAzMVlbw0/CYMCOg0xk1Qhji+6rM5YkIE3BHDb5dcx0pX/1rdVLXvfNrQWwIpI9jtEv4eHIDejCD0kqOTrfg3J32iYKxp/EcMMLOmOxxF1tdw="
+    }
+  ],
+  "token": {
+    "iv": "CJCL6h8scchAXEjZ",
+    "ct": "wirKmlPCtWw70taXb9RoAPEO+PTIwmtVzAt+C6ildmgnh4tfyWYjLjdrL4MdWHGhRnoSmYoTRkZezxD9br/OIdUDv6+d6c8t3AORLzHJrcGuMwJg5OByjEazTQV+ntOCOqgcRqMt+Y5YKfr1Nw=="
+  },
+  "createdAt": "2026-12-13T18:17:48.275Z"
+}
