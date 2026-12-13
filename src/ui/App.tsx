@@ -1,0 +1,72 @@
+import { useRegisterSW } from "virtual:pwa-register/preact";
+import { useApp } from "../data/store";
+import { ActivityDetail } from "./ActivityDetail";
+import { Activities } from "./Activities";
+import { Home } from "./Home";
+import { ListSettings } from "./ListSettings";
+import { ListView } from "./ListView";
+import { Login } from "./Login";
+import { useRoute } from "./router";
+
+export function App() {
+  const s = useApp();
+  const route = useRoute();
+  let screen;
+  if (s.phase === "boot") screen = <div class="splash" aria-busy="true" />;
+  else if (s.phase === "setup") screen = <Setup />;
+  else if (s.phase === "locked") screen = <Login />;
+  else
+    switch (route.name) {
+      case "home":
+        screen = <Home />;
+        break;
+      case "activities":
+        screen = <Activities key={route.status} status={route.status} />;
+        break;
+      case "activity":
+        screen = <ActivityDetail key={route.id} id={route.id} />;
+        break;
+      case "list":
+        screen = <ListView key={route.id} id={route.id} itemId={route.itemId} />;
+        break;
+      case "listSettings":
+        screen = <ListSettings key={route.id} id={route.id} />;
+        break;
+    }
+  return (
+    <>
+      {screen}
+      <UpdatePrompt />
+    </>
+  );
+}
+
+function Setup() {
+  return (
+    <main class="login">
+      <h1>Çetele</h1>
+      <p>Kurulum tamamlanmamış: <code>vault.json</code> yok.</p>
+      <p class="muted small">README'deki adımlarla token oluşturup vault'u üret.</p>
+    </main>
+  );
+}
+
+/** Yeni sürüm gelince "Yenile" bildirimi. */
+function UpdatePrompt() {
+  const {
+    needRefresh: [needRefresh, setNeedRefresh],
+    updateServiceWorker,
+  } = useRegisterSW();
+  if (!needRefresh) return null;
+  return (
+    <div class="toast" role="status">
+      <span>Yeni sürüm hazır.</span>
+      <button type="button" class="btn small primary" onClick={() => void updateServiceWorker(true)}>
+        Yenile
+      </button>
+      <button type="button" class="icon-btn" aria-label="Kapat" onClick={() => setNeedRefresh(false)}>
+        ✕
+      </button>
+    </div>
+  );
+}

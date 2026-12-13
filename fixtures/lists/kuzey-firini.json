@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "id": "kuzey-firini",
+  "title": "Kuzey Fırını Tatlıları",
+  "emoji": "🥐",
+  "description": "Tatlılar tanesi, fiyatlar kasım menüsünden",
+  "place": {
+    "name": "Kuzey Fırını",
+    "branch": "Kurgu Mahallesi",
+    "city": "Örnekşehir",
+    "link": ""
+  },
+  "tags": [
+    "yemek",
+    "tatlı"
+  ],
+  "settings": {
+    "ratings": true,
+    "checkbox": false
+  },
+  "columns": [
+    {
+      "id": "fiyat",
+      "name": "Fiyat",
+      "type": "number"
+    },
+    {
+      "id": "sicak",
+      "name": "Sıcak servis",
+      "type": "bool"
+    }
+  ],
+  "items": [
+    {
+      "id": "12",
+      "code": "12",
+      "title": "Fıstıklı Kruvasan",
+      "values": {
+        "fiyat": 85,
+        "sicak": true
+      },
+      "note": "Antep fıstığı kremalı",
+      "photos": [],
+      "done": false,
+      "ratings": [
+        {
+          "by": "ada",
+          "score": 4,
+          "date": "2026-10-01"
+        },
+        {
+          "by": "ada",
+          "score": 5,
+          "date": "2026-11-20"
+        },
+        {
+          "by": "bora",
+          "score": 4.5,
+          "date": "2026-11-20"
+        }
+      ],
+      "comments": {
+        "ada": "İkinci seferde daha iyiydi",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "12b",
+      "code": "12B",
+      "title": "Fıstıklı Kruvasan (büyük)",
+      "values": {
+        "fiyat": 120
+      },
+      "note": "",
+      "photos": [],
+      "done": false,
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "9",
+      "code": "9",
+      "title": "Tarçınlı Rulo",
+      "values": {
+        "fiyat": 60,
+        "sicak": true
+      },
+      "note": "",
+      "photos": [],
+      "done": false,
+      "ratings": [
+        {
+          "by": "bora",
+          "score": 2.5,
+          "date": "2026-11-20"
+        },
+        {
+          "by": "ada",
+          "score": 4.5,
+          "date": "2026-11-20"
+        }
+      ],
+      "comments": {
+        "ada": "",
+        "bora": "Fazla tatlı"
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "10",
+      "code": "10",
+      "title": "Limonlu Tart",
+      "values": {
+        "fiyat": 75
+      },
+      "note": "",
+      "photos": [],
+      "done": false,
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "i-5e6f7a8b",
+      "code": "",
+      "title": "Günün kurabiyesi",
+      "values": {},
+      "note": "Menüde yok, vitrinde",
+      "photos": [],
+      "done": false,
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    }
+  ],
+  "createdAt": "2026-11-02T19:00:00+03:00"
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "kamp-hazirligi",
+  "title": "Kamp hazırlığı",
+  "emoji": "🏕️",
+  "description": "",
+  "place": {
+    "name": "",
+    "branch": "",
+    "city": "",
+    "link": ""
+  },
+  "tags": [
+    "gezi"
+  ],
+  "settings": {
+    "ratings": false,
+    "checkbox": true
+  },
+  "columns": [
+    {
+      "id": "adet",
+      "name": "Adet",
+      "type": "number"
+    }
+  ],
+  "items": [
+    {
+      "id": "i-01a2b3c4",
+      "code": "",
+      "title": "Çadır",
+      "values": {
+        "adet": 1
+      },
+      "note": "",
+      "photos": [],
+      "done": true,
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "i-02b3c4d5",
+      "code": "",
+      "title": "Uyku tulumu",
+      "values": {
+        "adet": 2
+      },
+      "note": "",
+      "photos": [],
+      "done": false,
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "i-03c4d5e6",
+      "code": "",
+      "title": "Kamp ocağı",
+      "values": {},
+      "note": "",
+      "photos": [],
+      "done": false,
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    }
+  ],
+  "createdAt": "2026-11-02T19:00:00+03:00"
+}

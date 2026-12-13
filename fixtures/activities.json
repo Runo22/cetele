@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "a-0f1e2d3c",
+      "title": "Hayali Kuş Gözlem Parkı",
+      "category": "mekan",
+      "status": "planned",
+      "priority": "cok-istiyoruz",
+      "place": "Örnekköy",
+      "price": "₺",
+      "link": "",
+      "note": "",
+      "plannedFor": "Bahar",
+      "doneAt": null,
+      "listId": null,
+      "fields": {},
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "a-1a2b3c4d",
+      "title": "Ev yapımı mantı",
+      "category": "evde",
+      "status": "planned",
+      "priority": "olur",
+      "place": "",
+      "price": "",
+      "link": "",
+      "note": "Hamuru bir gün önceden hazırla",
+      "plannedFor": "",
+      "doneAt": null,
+      "listId": null,
+      "fields": {
+        "Süre": "Akşamlık"
+      },
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "a-2b3c4d5e",
+      "title": "Kuzey Fırını",
+      "category": "yemek",
+      "status": "done",
+      "priority": "cok-istiyoruz",
+      "place": "Kurgu Mahallesi",
+      "price": "₺₺",
+      "link": "",
+      "note": "",
+      "plannedFor": "",
+      "doneAt": "2026-11-20",
+      "listId": "kuzey-firini",
+      "fields": {},
+      "ratings": [
+        {
+          "by": "ada",
+          "score": 4.5,
+          "date": "2026-11-20"
+        },
+        {
+          "by": "bora",
+          "score": 4,
+          "date": "2026-11-20"
+        }
+      ],
+      "comments": {
+        "ada": "Fıstıklısı efsane",
+        "bora": "Kahvesi biraz zayıf"
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "a-3c4d5e6f",
+      "title": "Sisli Vadi yürüyüşü",
+      "category": "gezi",
+      "status": "planned",
+      "priority": "bir-gun",
+      "place": "Sisli Vadi",
+      "price": "₺₺₺",
+      "link": "https://example.com/vadi",
+      "note": "",
+      "plannedFor": "",
+      "doneAt": null,
+      "listId": null,
+      "fields": {},
+      "ratings": [],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    },
+    {
+      "id": "a-4d5e6f70",
+      "title": "Yıldız Sineması",
+      "category": "mekan",
+      "status": "done",
+      "priority": null,
+      "place": "Merkez",
+      "price": "₺",
+      "link": "",
+      "note": "",
+      "plannedFor": "",
+      "doneAt": "2026-10-05",
+      "listId": null,
+      "fields": {},
+      "ratings": [
+        {
+          "by": "ada",
+          "score": 3,
+          "date": "2026-10-05"
+        }
+      ],
+      "comments": {
+        "ada": "",
+        "bora": ""
+      },
+      "createdAt": "2026-11-02T19:00:00+03:00"
+    }
+  ]
+}

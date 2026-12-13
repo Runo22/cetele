@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "people": [
+    {
+      "id": "ada",
+      "name": "Ada"
+    },
+    {
+      "id": "bora",
+      "name": "Bora"
+    }
+  ],
+  "categories": [
+    {
+      "id": "yemek",
+      "name": "Yemek",
+      "emoji": "🍽️"
+    },
+    {
+      "id": "mekan",
+      "name": "Gidilecek yer",
+      "emoji": "📍"
+    },
+    {
+      "id": "evde",
+      "name": "Evde",
+      "emoji": "🏠"
+    },
+    {
+      "id": "gezi",
+      "name": "Gezi",
+      "emoji": "🧳"
+    }
+  ],
+  "priorities": [
+    {
+      "id": "cok-istiyoruz",
+      "name": "Çok istiyoruz"
+    },
+    {
+      "id": "olur",
+      "name": "Olur"
+    },
+    {
+      "id": "bir-gun",
+      "name": "Bir gün"
+    }
+  ],
+  "rating": {
+    "min": 0.5,
+    "max": 5,
+    "step": 0.5
+  }
+}

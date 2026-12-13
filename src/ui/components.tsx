@@ -1,0 +1,415 @@
+import type { ComponentChildren } from "preact";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { dispatch } from "../data/store";
+import { fmtScore, latestRating, trend } from "../data/ratings";
+import type { Comments, Person, PersonId, Rating } from "../data/types";
+import type { Target } from "../data/ops";
+
+// ---------- güvenli link ----------
+
+export const isHttp = (s: string) => /^https?:\/\/\S+$/i.test(s.trim());
+
+/** Sadece http(s) linkler tıklanabilir; diğerleri düz metin. */
+export function SafeLink({ url, children }: { url: string; children?: ComponentChildren }) {
+  if (!isHttp(url)) return <span>{children ?? url}</span>;
+  return (
+    <a href={url.trim()} target="_blank" rel="noopener noreferrer">
+      {children ?? url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+    </a>
+  );
+}
+
+// ---------- alt sayfa ----------
+
+export function Sheet(props: { title?: string; onClose: () => void; children: ComponentChildren; tall?: boolean }) {
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    setClosing(true);
+    setTimeout(props.onClose, 180);
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", k);
+    document.body.classList.add("no-scroll");
+    return () => {
+      window.removeEventListener("keydown", k);
+      document.body.classList.remove("no-scroll");
+    };
+  }, []);
+  return (
+    <div class={`sheet-wrap${closing ? " closing" : ""}`}>
+      <div class="sheet-backdrop" onClick={close} />
+      <div class={`sheet${props.tall ? " tall" : ""}`} role="dialog" aria-modal="true" aria-label={props.title}>
+        <div class="sheet-grip" />
+        {props.title && (
+          <div class="sheet-head">
+            <h2>{props.title}</h2>
+            <button type="button" class="icon-btn" aria-label="Kapat" onClick={close}>
+              ✕
+            </button>
+          </div>
+        )}
+        <div class="sheet-body">{props.children}</div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- yıldızlar ----------
+
+function StarShape({ fill }: { fill: 0 | 0.5 | 1 }) {
+  return (
+    <svg viewBox="0 0 24 24" class={`star f${fill * 2}`} aria-hidden="true">
+      <defs>
+        <clipPath id="half-l">
+          <rect x="0" y="0" width="12" height="24" />
+        </clipPath>
+      </defs>
+      <path class="star-bg" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" />
+      {fill > 0 && (
+        <path
+          class="star-fg"
+          clip-path={fill === 0.5 ? "url(#half-l)" : undefined}
+          d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"
+        />
+      )}
+    </svg>
+  );
+}
+
+const fillOf = (value: number | null, i: number): 0 | 0.5 | 1 =>
+  value === null ? 0 : value >= i + 1 ? 1 : value >= i + 0.5 ? 0.5 : 0;
+
+/** Büyük yarım yıldız girişi: sol yarı .5, sağ yarı tam puan. */
+export function StarInput({ value, onChange, label }: { value: number | null; onChange: (v: number) => void; label: string }) {
+  return (
+    <div class="star-input" role="group" aria-label={label}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span class="star-slot" key={i}>
+          <StarShape fill={fillOf(value, i)} />
+          <button type="button" class="half left" aria-label={`${i + 0.5} yıldız`} onClick={() => onChange(i + 0.5)} />
+          <button type="button" class="half right" aria-label={`${i + 1} yıldız`} onClick={() => onChange(i + 1)} />
+        </span>
+      ))}
+      <span class="star-value">{fmtScore(value)}</span>
+    </div>
+  );
+}
+
+export function StarsReadonly({ value }: { value: number | null }) {
+  return (
+    <span class="stars-ro" aria-label={value === null ? "Puan yok" : `${fmtScore(value)} yıldız`}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <StarShape key={i} fill={fillOf(value, i)} />
+      ))}
+    </span>
+  );
+}
+
+/** Kişilerin son puanları: "Ada ★4.5 · Bora ★3" */
+export function ScoreLine({ ratings, people }: { ratings: Rating[]; people: Person[] }) {
+  const parts = people
+    .map((p) => ({ p, r: latestRating(ratings, p.id) }))
+    .filter((x) => x.r)
+    .map((x) => `${x.p.name} ★${fmtScore(x.r!.score)}`);
+  return <span class="score-line">{parts.join(" · ")}</span>;
+}
+
+/** Puan bölümü: giriş yapan kişi için giriş, diğerleri salt okunur, geçmiş ve trend. */
+export function RatingsBlock(props: {
+  ratings: Rating[];
+  people: Person[];
+  me: PersonId;
+  onRate: (score: number) => void;
+}) {
+  const { ratings, people, me } = props;
+  const mine = latestRating(ratings, me);
+  const others = people.filter((p) => p.id !== me);
+  const history = ratings
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => (b.r.date ?? "").localeCompare(a.r.date ?? "") || b.i - a.i);
+  const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? id;
+  return (
+    <section class="block">
+      <h3>Puanım</h3>
+      <StarInput value={mine?.score ?? null} onChange={props.onRate} label="Puanım" />
+      {others.map((p) => {
+        const r = latestRating(ratings, p.id);
+        const t = trend(ratings, p.id);
+        return (
+          <div class="other-rating" key={p.id}>
+            <span class="muted">{p.name}</span>
+            <StarsReadonly value={r?.score ?? null} />
+            <span class="num">{fmtScore(r?.score ?? null)}</span>
+            {t && <span class={`trend ${t}`}>{t === "up" ? "↑" : "↓"}</span>}
+          </div>
+        );
+      })}
+      {history.length > 0 && (
+        <details class="history">
+          <summary>Puan geçmişi ({history.length})</summary>
+          <ul>
+            {history.map(({ r, i }) => (
+              <li key={i}>
+                <span>{r.date ?? "tarihsiz"}</span>
+                <span>{nameOf(r.by)}</span>
+                <span class="num">★{fmtScore(r.score)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {mine && trend(ratings, me) && <p class="muted small">Son puanın öncekine göre {trend(ratings, me) === "up" ? "↑ yükseldi" : "↓ düştü"}.</p>}
+    </section>
+  );
+}
+
+// ---------- otomatik büyüyen textarea ----------
+
+export function AutoTextarea(props: {
+  value: string;
+  onInput: (v: string) => void;
+  onBlur?: () => void;
+  placeholder?: string;
+  label: string;
+  collapse?: boolean;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const [focused, setFocused] = useState(false);
+  const [rows, setRows] = useState(1);
+  const measure = () => {
+    const el = ref.current;
+    if (!el) return;
+    const min = props.collapse ? 1 : 2;
+    if (props.collapse && !focused) return setRows(1);
+    el.rows = 1;
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight) || 22;
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const n = Math.max(min, Math.round((el.scrollHeight - pad) / lh));
+    el.rows = n;
+    setRows(n);
+  };
+  useLayoutEffect(measure, [props.value, focused]);
+  return (
+    <textarea
+      ref={ref}
+      class="auto-ta"
+      rows={rows}
+      aria-label={props.label}
+      placeholder={props.placeholder}
+      value={props.value}
+      onInput={(e) => props.onInput(e.currentTarget.value)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => {
+        setFocused(false);
+        props.onBlur?.();
+      }}
+    />
+  );
+}
+
+// ---------- yorumlar ----------
+
+/** Kişinin kendi yorumu: ~800 ms debounce + blur'da setComment. Diğerininki salt okunur. */
+export function CommentsBlock({ comments, people, me, target }: { comments: Comments; people: Person[]; me: PersonId; target: Target }) {
+  const [text, setText] = useState(comments[me] ?? "");
+  const sent = useRef(comments[me] ?? "");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const editing = useRef(false);
+  useEffect(() => {
+    if (!editing.current) {
+      setText(comments[me] ?? "");
+      sent.current = comments[me] ?? "";
+    }
+  }, [comments[me]]);
+  const send = (v: string) => {
+    clearTimeout(timer.current);
+    if (v === sent.current) return;
+    sent.current = v;
+    void dispatch({ type: "setComment", target, by: me, text: v });
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const meName = people.find((p) => p.id === me)?.name ?? me;
+  return (
+    <section class="block">
+      <h3>Yorumlar</h3>
+      <label class="comment mine">
+        <span class="who">{meName}</span>
+        <AutoTextarea
+          collapse
+          label={`${meName} yorumu`}
+          placeholder="Yorumunu yaz…"
+          value={text}
+          onInput={(v) => {
+            editing.current = true;
+            setText(v);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => send(v), 800);
+          }}
+          onBlur={() => {
+            editing.current = false;
+            send(text);
+          }}
+        />
+      </label>
+      {people
+        .filter((p) => p.id !== me)
+        .map((p) => (
+          <div class="comment" key={p.id}>
+            <span class="who">{p.name}</span>
+            <p class={comments[p.id] ? "comment-text" : "comment-text muted"}>{comments[p.id] || "Henüz yorum yok"}</p>
+          </div>
+        ))}
+    </section>
+  );
+}
+
+// ---------- düzenlenebilir alanlar (blur'da kaydeder) ----------
+
+export function EditText(props: {
+  label: string;
+  value: string;
+  onSave: (v: string) => void;
+  multiline?: boolean;
+  placeholder?: string;
+  type?: "text" | "url" | "date";
+  required?: boolean;
+  inputMode?: "text" | "decimal" | "numeric" | "url";
+}) {
+  const [v, setV] = useState(props.value);
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setV(props.value);
+  }, [props.value]);
+  const save = () => {
+    focused.current = false;
+    const t = props.type === "date" ? v : v.trim() === v ? v : v.trim();
+    if (props.required && !t.trim()) return setV(props.value);
+    if (t !== props.value) props.onSave(t);
+  };
+  return (
+    <label class="field">
+      <span class="field-label">{props.label}</span>
+      {props.multiline ? (
+        <AutoTextarea label={props.label} value={v} placeholder={props.placeholder} onInput={(x) => ((focused.current = true), setV(x))} onBlur={save} />
+      ) : (
+        <input
+          type={(props.type ?? "text") as "text"}
+          value={v}
+          placeholder={props.placeholder}
+          inputMode={props.inputMode}
+          onFocus={() => (focused.current = true)}
+          onInput={(e) => setV(e.currentTarget.value)}
+          onBlur={save}
+          onKeyDown={(e) => e.key === "Enter" && !props.multiline && e.currentTarget.blur()}
+        />
+      )}
+    </label>
+  );
+}
+
+export function Select<T extends string>(props: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <label class="field">
+      <span class="field-label">{props.label}</span>
+      <select value={props.value} onChange={(e) => props.onChange(e.currentTarget.value as T)}>
+        {props.options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function Toggle(props: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label class="toggle">
+      <span>{props.label}</span>
+      <input type="checkbox" role="switch" checked={props.checked} onChange={(e) => props.onChange(e.currentTarget.checked)} />
+    </label>
+  );
+}
+
+export function Segmented<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+  return (
+    <div class="segmented" role="tablist" aria-label={props.label}>
+      {props.options.map((o) => (
+        <button
+          type="button"
+          role="tab"
+          key={o.value}
+          aria-selected={props.value === o.value}
+          class={props.value === o.value ? "on" : ""}
+          onClick={() => props.onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Chips<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; children?: ComponentChildren }) {
+  return (
+    <div class="chips">
+      {props.options.map((o) => (
+        <button type="button" key={o.value} class={`chip${props.value === o.value ? " on" : ""}`} onClick={() => props.onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+      {props.children}
+    </div>
+  );
+}
+
+export function TopBar(props: { title: string; back?: string; right?: ComponentChildren }) {
+  return (
+    <header class="topbar">
+      {props.back ? (
+        <a class="back" href={props.back} aria-label="Geri">
+          ‹
+        </a>
+      ) : (
+        <span class="back-spacer" />
+      )}
+      <h1>{props.title}</h1>
+      <div class="topbar-right">{props.right}</div>
+    </header>
+  );
+}
+
+/** Basit bir onay penceresi (iOS'ta yerel confirm da iş görür ama PWA'da tutarlı olsun). */
+export function confirmAction(msg: string) {
+  return window.confirm(msg);
+}
+
+export function relativeDay(date: string | null): string {
+  if (!date) return "";
+  const d = new Date(date.length === 10 ? `${date}T12:00:00` : date);
+  if (Number.isNaN(d.getTime())) return "";
+  const days = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000);
+  if (days <= 0) return "bugün";
+  if (days === 1) return "dün";
+  if (days < 7) return `${days} gün önce`;
+  if (days < 60) return `${Math.round(days / 7)} hafta önce`;
+  return d.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+}
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+/** Arama için: küçük harf, Türkçe karakterler sadeleşmiş. */
+export function norm(s: string): string {
+  return s
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "");
+}
