@@ -34,7 +34,10 @@ export function ListView({ id, itemId }: { id: string; itemId: string | null }) 
   const [table, setTable] = useState(wide);
   const [addCol, setAddCol] = useState(false);
 
-  const items = useMemo(() => (l ? sortItems(filterItems(l, filter), sort, people) : []), [l, filter, sort, people.length]);
+  // Hiçbir öğede menü no yoksa "Menü no" sıralaması anlamsız: ada göre sırala.
+  const hasCodes = !!l && l.items.some((i) => i.code);
+  const sortKey = sort === "code" && !hasCodes ? "title" : sort;
+  const items = useMemo(() => (l ? sortItems(filterItems(l, filter), sortKey, people) : []), [l, filter, sortKey, people.length]);
 
   if (!l) {
     return (
@@ -50,7 +53,7 @@ export function ListView({ id, itemId }: { id: string; itemId: string | null }) 
   if (l.settings.checkbox) filterOptions.push({ value: "done", label: "Yapıldı" }, { value: "todo", label: "Yapılmadı" });
 
   const sortOptions = [
-    { value: "code", label: "Menü no" },
+    ...(hasCodes ? [{ value: "code", label: "Menü no" }] : []),
     ...(l.settings.ratings
       ? [
           { value: "avg", label: "Ortalama" },
@@ -103,7 +106,7 @@ export function ListView({ id, itemId }: { id: string; itemId: string | null }) 
 
       {filterOptions.length > 1 && <Chips value={filter} options={filterOptions} onChange={setFilter} />}
       <div class="toolbar">
-        <Select label="Sırala" value={sort} options={sortOptions} onChange={setSort} />
+        <Select label="Sırala" value={sortKey} options={sortOptions} onChange={setSort} />
         <button type="button" class="btn small" onClick={() => setTable(!table)} aria-pressed={table}>
           {table ? "Kartlar" : "Tablo"}
         </button>
@@ -214,20 +217,31 @@ function ItemCard({ list, item, people, onOpen }: { list: ListFile; item: Item; 
 function ItemTable(props: { list: ListFile; items: Item[]; people: Person[]; onOpen: (it: Item) => void; onAddColumn: () => void }) {
   const { list, items, people } = props;
   const ids = people.map((p) => p.id);
+  // Hiçbir öğede menü no yoksa boş "No" sütununu gösterme.
+  const showCode = list.items.some((i) => i.code);
+  // Başlık ve hücre aynı hizada olsun: kısa değerler ortada, sayılar sağda, metin solda.
+  const colClass = (c: Column) => (c.type === "number" ? "num fit" : c.type === "bool" ? "center fit" : "");
   return (
     <div class="table-wrap">
       <table class="grid">
         <thead>
           <tr>
             <th class="sticky">Ad</th>
-            <th>No</th>
-            {list.settings.checkbox && <th>✓</th>}
-            {list.settings.ratings && people.map((p) => <th key={p.id}>{p.name}</th>)}
-            {list.settings.ratings && <th>Ort.</th>}
+            {showCode && <th class="fit">No</th>}
+            {list.settings.checkbox && <th class="center fit">✓</th>}
+            {list.settings.ratings &&
+              people.map((p) => (
+                <th key={p.id} class="center fit">
+                  {p.name}
+                </th>
+              ))}
+            {list.settings.ratings && <th class="center fit">Ort.</th>}
             {list.columns.map((c) => (
-              <th key={c.id}>{c.name}</th>
+              <th key={c.id} class={colClass(c)}>
+                {c.name}
+              </th>
             ))}
-            <th>
+            <th class="fit add-col">
               <button type="button" class="link-btn" onClick={props.onAddColumn}>
                 + Sütun
               </button>
@@ -242,21 +256,21 @@ function ItemTable(props: { list: ListFile; items: Item[]; people: Person[]; onO
                   {it.title}
                 </button>
               </td>
-              <td class="num">{it.code}</td>
-              {list.settings.checkbox && <td>{it.done ? "✓" : ""}</td>}
+              {showCode && <td class="fit code-cell">{it.code}</td>}
+              {list.settings.checkbox && <td class="center fit">{it.done ? "✓" : ""}</td>}
               {list.settings.ratings &&
                 people.map((p) => (
-                  <td key={p.id} class="num">
+                  <td key={p.id} class="center fit">
                     {fmtScore(latestRating(it.ratings, p.id)?.score ?? null)}
                   </td>
                 ))}
-              {list.settings.ratings && <td class="num strong">{fmtScore(average(it.ratings, ids))}</td>}
+              {list.settings.ratings && <td class="center fit strong">{fmtScore(average(it.ratings, ids))}</td>}
               {list.columns.map((c) => (
-                <td key={c.id} class={c.type === "number" ? "num" : ""}>
+                <td key={c.id} class={colClass(c)}>
                   {cellText(it.values[c.id], c)}
                 </td>
               ))}
-              <td />
+              <td class="fit" />
             </tr>
           ))}
         </tbody>
