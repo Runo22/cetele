@@ -54,4 +54,6 @@ npm run build   # tip kontrolü + production build (CSP dahil)
 npm run icons   # public/icons/ ikonlarını yeniden üret
 ```
 
+İkondaki pusula [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji)'den alındı (MIT lisansı, `scripts/assets/LICENSE-fluentui-emoji.txt`).
+
 Mock modunda kullanıcı adı `fixtures/meta.json`'daki hayali kişilerden biri olmalı (`ada` ya da `bora`).

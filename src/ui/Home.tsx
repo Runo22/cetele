@@ -80,7 +80,7 @@ export function Home() {
   return (
     <div class="page">
       <header class="topbar home">
-        <h1 class="brand">Çetele</h1>
+        <h1 class="brand">the us list 🤍</h1>
         <div class="topbar-right">
           <StatusBadge />
           <button type="button" class="icon-btn" aria-label="Hesap" onClick={() => setSheet("account")}>

@@ -35,14 +35,15 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ["icons/*.png", "icons/icon.svg"],
       manifest: {
-        name: "Çetele",
-        short_name: "Çetele",
+        // Görünen ad. Proje/repo adı Çetele olarak kalır.
+        name: "the us list 🤍",
+        short_name: "the us list",
         lang: "tr",
         display: "standalone",
         start_url: "/cetele/",
         scope: "/cetele/",
         theme_color: "#c2410c",
-        background_color: "#faf7f2",
+        background_color: "#2b5876",
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },

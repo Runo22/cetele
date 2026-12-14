@@ -4,6 +4,8 @@
 
 Bu repo **public** ve sadece uygulama kabuğunu içerir. **Bu repoda (kod, README, CLAUDE.md, fixtures, testler, commit mesajları) kişi isimleri ya da gerçek kişi id'leri geçmez;** kişiler ve isimleri yalnızca private `meta.json`'da durur, uygulama onları çalışma anında oradan okur. Örneklerde hayali kişiler (`ada`, `bora`) ya da "kişi 1 / kişi 2" kullanılır. Veri private `Runo22/cetele-data` reposunda durur; şeması o reponun `CLAUDE.md` dosyasında tanımlı ve **tek doğruluk kaynağı odur**. Bu repoya hiçbir zaman gerçek veri, şifre veya düz token girmez.
 
+Uygulamanın **görünen adı "the us list 🤍"** (başlık, giriş ekranı, sekme başlığı, manifest; ana ekranda "the us list"). Proje, repo ve kod içi ad Çetele olarak kalır.
+
 ## Mimari
 
 ```
@@ -186,10 +188,10 @@ Genel:
 ## PWA
 
 - Manifest:
-  - `name`/`short_name`: "Çetele", `display: "standalone"`
+  - `name`: "the us list 🤍", `short_name`: "the us list", `display: "standalone"`
   - `start_url` ve `scope`: `/cetele/`
   - tema rengi
-- İkonlar: 180 / 192 / 512 PNG + maskable. Basit, özgün bir çentik/çetele motifi; `scripts/` içinde SVG'den üretilsin.
+- İkonlar: 180 / 192 / 512 PNG + maskable. Microsoft Fluent Emoji "Compass" (MIT, `scripts/assets/`) gece mavisi zeminde; `npm run icons` (`scripts/make-icons.mjs`) SVG'den üretir.
 - `apple-touch-icon` ve `apple-mobile-web-app-*` meta etiketleri.
 - Service worker sadece uygulama kabuğunu precache'ler. `api.github.com` isteklerini **asla** önbelleğe almaz; veri önbelleği uygulamanın kendi IndexedDB katmanındadır.
 - Yeni sürüm gelince ekranda "Yenile" bildirimi çıkar.

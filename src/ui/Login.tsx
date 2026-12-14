@@ -35,7 +35,7 @@ export function Login() {
       <div class="login-logo" aria-hidden="true">
         <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" width="88" height="88" />
       </div>
-      <h1>Çetele</h1>
+      <h1>the us list 🤍</h1>
       <form class="form" method="post" action="" onSubmit={submit}>
         <label class="field">
           <span class="field-label">Kullanıcı adı</span>
