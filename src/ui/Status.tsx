@@ -6,6 +6,7 @@ const LABEL = {
   saved: "Kaydedildi",
   pending: "Bekliyor",
   saving: "Kaydediliyor",
+  refreshing: "Yenileniyor",
   error: "Hata",
   offline: "Çevrimdışı",
 } as const;
@@ -14,7 +15,7 @@ const LABEL = {
 export function StatusBadge() {
   const { sync } = useApp();
   const [open, setOpen] = useState(false);
-  const status = sync.status === "saved" && sync.refreshing ? "saving" : sync.status;
+  const status = sync.status === "saved" && sync.refreshing ? "refreshing" : sync.status;
   return (
     <>
       <button type="button" class={`status ${status}`} onClick={() => setOpen(true)} aria-label={`Durum: ${LABEL[status]}`}>

@@ -80,7 +80,7 @@ export function Home() {
   return (
     <div class="page">
       <header class="topbar home">
-        <h1 class="brand">the us list 🤍</h1>
+        <h1 class="brand">the us list <span class="heart">🤍</span></h1>
         <div class="topbar-right">
           <StatusBadge />
           <button type="button" class="icon-btn" aria-label="Hesap" onClick={() => setSheet("account")}>
@@ -112,11 +112,11 @@ export function Home() {
         <>
           <div class="cards-2">
             <a class="big-card planned" href={href({ name: "activities", status: "planned" })}>
-              <span class="big-num">{planned}</span>
+              <span class="big-num">{s.loaded ? planned : "–"}</span>
               <span>Yapacaklarımız</span>
             </a>
             <a class="big-card done" href={href({ name: "activities", status: "done" })}>
-              <span class="big-num">{done}</span>
+              <span class="big-num">{s.loaded ? done : "–"}</span>
               <span>Yaptıklarımız</span>
             </a>
           </div>

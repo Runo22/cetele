@@ -106,7 +106,8 @@ export function ListView({ id, itemId }: { id: string; itemId: string | null }) 
 
       {filterOptions.length > 1 && <Chips value={filter} options={filterOptions} onChange={setFilter} />}
       <div class="toolbar">
-        <Select label="Sırala" value={sortKey} options={sortOptions} onChange={setSort} />
+        {sortOptions.length > 1 && <Select label="Sırala" value={sortKey} options={sortOptions} onChange={setSort} />}
+        <span class="grow" />
         <button type="button" class="btn small" onClick={() => setTable(!table)} aria-pressed={table}>
           {table ? "Kartlar" : "Tablo"}
         </button>
@@ -185,13 +186,14 @@ function ItemCard({ list, item, people, onOpen }: { list: ListFile; item: Item; 
   return (
     <li class={`card${list.settings.checkbox && item.done ? " is-done" : ""}`}>
       {list.settings.checkbox && (
-        <input
-          type="checkbox"
-          class="card-check"
-          aria-label={`${item.title} yapıldı`}
-          checked={item.done}
-          onChange={(e) => void dispatch({ type: "patchItem", listId: list.id, itemId: item.id, patch: { done: e.currentTarget.checked } })}
-        />
+        <label class="card-check">
+          <input
+            type="checkbox"
+            aria-label={`${item.title} yapıldı`}
+            checked={item.done}
+            onChange={(e) => void dispatch({ type: "patchItem", listId: list.id, itemId: item.id, patch: { done: e.currentTarget.checked } })}
+          />
+        </label>
       )}
       <button type="button" class="card-body" onClick={onOpen}>
         <span class="card-top">
@@ -288,6 +290,8 @@ function QuickAdd({ list, people }: { list: ListFile; people: Person[] }) {
     setCode("");
     setTitle("");
   }, [list.id]);
+  // Kodlu liste ya da henüz boş bir mekan menüsü: "No" alanı göster. Kontrol listesinde gereksiz.
+  const showCode = list.items.some((i) => i.code) || (list.items.length === 0 && list.settings.ratings);
   const submit = (e: Event) => {
     e.preventDefault();
     if (!title.trim()) return;
@@ -310,7 +314,7 @@ function QuickAdd({ list, people }: { list: ListFile; people: Person[] }) {
   };
   return (
     <form class="quick-add" onSubmit={submit}>
-      <input class="qa-code" value={code} placeholder="No" aria-label="Menü no" onInput={(e) => setCode(e.currentTarget.value)} />
+      {showCode && <input class="qa-code" value={code} placeholder="No" aria-label="Menü no" onInput={(e) => setCode(e.currentTarget.value)} />}
       <input class="qa-title" value={title} placeholder="Yeni ekle…" aria-label="Ad" enterKeyHint="done" onInput={(e) => setTitle(e.currentTarget.value)} />
       <button type="submit" class="btn primary" disabled={!title.trim()}>
         Ekle

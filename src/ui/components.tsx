@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { createPortal } from "preact/compat";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { dispatch } from "../data/store";
 import { fmtScore, latestRating, trend } from "../data/ratings";
@@ -70,11 +71,11 @@ export function Sheet(props: { title?: string; onClose: () => void; children: Co
       document.body.classList.remove("no-scroll");
     };
   }, []);
-  return (
+  // body'ye taşınır: üst çubuktaki backdrop-filter / sticky, fixed alt sayfayı içine hapsetmesin.
+  return createPortal(
     <div class={`sheet-wrap${closing ? " closing" : ""}`}>
       <div class="sheet-backdrop" onClick={close} />
       <div class={`sheet${props.tall ? " tall" : ""}`} role="dialog" aria-modal="true" aria-label={props.title}>
-        <div class="sheet-grip" />
         {props.title && (
           <div class="sheet-head">
             <h2>{props.title}</h2>
@@ -85,7 +86,8 @@ export function Sheet(props: { title?: string; onClose: () => void; children: Co
         )}
         <div class="sheet-body">{props.children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -163,19 +165,26 @@ export function RatingsBlock(props: {
     .map((r, i) => ({ r, i }))
     .sort((a, b) => (b.r.date ?? "").localeCompare(a.r.date ?? "") || b.i - a.i);
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? id;
+  const myTrend = trend(ratings, me);
   return (
     <section class="block">
-      <h3>Puanım</h3>
-      <StarInput value={mine?.score ?? null} onChange={props.onRate} label="Puanım" />
-      <p class="hint">Yıldızın sol yarısı yarım puan, sağ yarısı tam puan.</p>
+      <h3>Puanlar</h3>
+      <div class="rating-me">
+        <span class="who">
+          {nameOf(me)} (sen)
+          {myTrend && <span class={`trend ${myTrend}`}> {myTrend === "up" ? "↑" : "↓"}</span>}
+        </span>
+        <StarInput value={mine?.score ?? null} onChange={props.onRate} label="Puanım" />
+        {!mine && <p class="hint">Yıldızın sol yarısı yarım puan, sağ yarısı tam puan.</p>}
+      </div>
       {others.map((p) => {
         const r = latestRating(ratings, p.id);
         const t = trend(ratings, p.id);
         return (
           <div class="other-rating" key={p.id}>
-            <span class="muted">{p.name}</span>
+            <span class="who">{p.name}</span>
             <StarsReadonly value={r?.score ?? null} />
-            <span class="num">{fmtScore(r?.score ?? null)}</span>
+            <span class="num">{r ? fmtScore(r.score) : "henüz yok"}</span>
             {t && <span class={`trend ${t}`}>{t === "up" ? "↑" : "↓"}</span>}
           </div>
         );
@@ -186,7 +195,7 @@ export function RatingsBlock(props: {
           <ul>
             {history.map(({ r, i }) => (
               <li key={i}>
-                <span>{r.date ?? "tarihsiz"}</span>
+                <span>{r.date ? fmtDate(r.date) : "tarihsiz"}</span>
                 <span>{nameOf(r.by)}</span>
                 <span class="num">★{fmtScore(r.score)}</span>
               </li>
@@ -194,7 +203,6 @@ export function RatingsBlock(props: {
           </ul>
         </details>
       )}
-      {mine && trend(ratings, me) && <p class="muted small">Son puanın öncekine göre {trend(ratings, me) === "up" ? "↑ yükseldi" : "↓ düştü"}.</p>}
     </section>
   );
 }
@@ -407,7 +415,7 @@ export function Chips<T extends string>(props: { value: T; options: { value: T; 
 
 export function TopBar(props: { title: string; back?: string; right?: ComponentChildren }) {
   return (
-    <header class="topbar">
+    <header class="topbar bar3">
       {props.back ? (
         <a class="back" href={props.back} aria-label="Geri">
           <Icon name="back" />
@@ -436,6 +444,14 @@ export function relativeDay(date: string | null): string {
   if (days === 1) return "dün";
   if (days < 7) return `${days} gün önce`;
   if (days < 60) return `${Math.round(days / 7)} hafta önce`;
+  return d.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** "2026-12-13" → "13 Ara 2026" */
+export function fmtDate(date: string | null): string {
+  if (!date) return "";
+  const d = new Date(date.length === 10 ? `${date}T12:00:00` : date);
+  if (Number.isNaN(d.getTime())) return date;
   return d.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
 }
 

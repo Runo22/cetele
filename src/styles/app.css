@@ -11,6 +11,8 @@
   --accent: #c2410c;
   --accent-2: #ea580c;
   --accent-soft: #fde7da;
+  /* Dolu butonlar: beyaz yazıyla iki temada da okunur (≥ 4.5:1). */
+  --accent-fill: #c2410c;
   --ok: #15803d;
   --warn: #b45309;
   --err: #b91c1c;
@@ -191,8 +193,19 @@ textarea {
   -webkit-backdrop-filter: saturate(1.6) blur(14px);
 }
 
+/* Geri | başlık | sağ: başlık her zaman tam ortada kalsın. */
+.topbar.bar3 {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+}
+
+.topbar.bar3 .topbar-right {
+  justify-self: end;
+}
+
 .topbar h1 {
   flex: 1;
+  min-width: 0;
   font-size: 17px;
   font-weight: 600;
   text-align: center;
@@ -204,9 +217,14 @@ textarea {
 .topbar.home h1 {
   text-align: left;
   font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
   padding-left: 4px;
+}
+
+/* Logo yazısı: küçük harf + yuvarlak hatlı sistem fontu (iOS'ta SF Pro Rounded). */
+.brand {
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .topbar-right {
@@ -302,8 +320,19 @@ textarea {
   background: var(--muted);
 }
 
-.status.saved .status-text {
+/* Yazı sadece dikkat gerektiğinde; normalde renkli nokta yeter. */
+.status .status-text {
   display: none;
+}
+
+.status.error .status-text,
+.status.offline .status-text {
+  display: inline;
+}
+
+.status.refreshing .dot {
+  background: var(--muted);
+  animation: pulse 1s ease-in-out infinite;
 }
 
 @keyframes pulse {
@@ -331,8 +360,8 @@ textarea {
 }
 
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
   color: #fff;
 }
 
@@ -393,7 +422,7 @@ textarea {
   height: 60px;
   border-radius: 50%;
   border: 0;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #fff;
   font-size: 32px;
   line-height: 1;
@@ -681,6 +710,10 @@ button.row::after,
   max-width: 260px;
 }
 
+.toolbar .grow {
+  flex: 1 0 0;
+}
+
 .toolbar .btn {
   min-height: 44px;
   height: 44px;
@@ -807,6 +840,135 @@ button.row::after,
   font-weight: 700;
 }
 
+/* Kart içindeki alanlar kartın zemininden ayrışsın. */
+.block input:not([type="checkbox"]),
+.block select,
+.block textarea {
+  background-color: var(--bg);
+}
+
+/* Katlanır bölüm: başlığa dokununca açılır, ok döner. */
+.fold > summary,
+.history summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fold > summary::-webkit-details-marker,
+.history summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary::after,
+.history summary::after {
+  content: "";
+  width: 8px;
+  height: 13px;
+  background: var(--muted);
+  -webkit-mask: var(--chev) no-repeat center / contain;
+  mask: var(--chev) no-repeat center / contain;
+  transform: rotate(90deg);
+  transition: transform 0.15s;
+}
+
+.fold[open] > summary::after,
+.history[open] summary::after {
+  transform: rotate(-90deg);
+}
+
+/* details, Safari'de flex kapsayıcı olamıyor: içerik ayrı bir gövdede. */
+details.block {
+  display: block;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 10px;
+}
+
+.fold-body > .btn {
+  align-self: flex-start;
+}
+
+/* ---------- detay başlığı ---------- */
+
+.narrow {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.detail-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.detail-emoji {
+  font-size: 40px;
+  line-height: 1.15;
+  flex: none;
+}
+
+.detail-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title-input {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  border-color: transparent;
+  background: transparent;
+  padding: 4px 6px;
+  margin-left: -6px;
+  min-height: 40px;
+  text-overflow: ellipsis;
+}
+
+.title-input:hover,
+.title-input:focus {
+  border-color: var(--line);
+  background: var(--bg-2);
+}
+
+.detail-sub {
+  color: var(--muted);
+  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.done-badge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+}
+
+.rows .avg {
+  font-size: 15px;
+}
+
 .danger-zone {
   border-color: color-mix(in srgb, var(--err) 30%, var(--line));
 }
@@ -883,8 +1045,20 @@ button.row::after,
   gap: 8px;
 }
 
-.other-rating .muted {
+.other-rating .who {
   min-width: 64px;
+}
+
+.rating-me {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rating-me .hint {
+  margin: 0;
 }
 
 .trend.up {
@@ -896,10 +1070,6 @@ button.row::after,
 }
 
 .history summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
   color: var(--muted);
   font-size: 14px;
 }
@@ -981,9 +1151,18 @@ button.row::after,
   color: var(--muted);
 }
 
+/* Kutunun dokunma alanı 44 px; kutu ortada. */
 .card-check {
-  margin: 0 0 0 14px;
-  align-self: center;
+  flex: none;
+  width: 48px;
+  display: grid;
+  place-items: center;
+  padding-left: 4px;
+  cursor: pointer;
+}
+
+.card-check input {
+  margin: 0;
 }
 
 .card-body {
@@ -1106,7 +1285,9 @@ button.row::after,
 }
 
 .grid .row-open {
-  color: var(--accent);
+  color: var(--text);
+  min-height: 0;
+  padding: 8px 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1238,19 +1419,11 @@ button.row::after,
   animation: fade-out 0.18s ease-in forwards;
 }
 
-.sheet-grip {
-  width: 38px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--line);
-  margin: 8px auto 0;
-}
-
 .sheet-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px 4px 18px;
+  padding: 10px 10px 4px 18px;
 }
 
 .sheet-head h2 {
@@ -1383,5 +1556,66 @@ button.row::after,
 @media (min-width: 760px) {
   .cards {
     grid-template-columns: 1fr 1fr;
+  }
+
+  /* Geniş ekranda alt sayfa ortada bir pencere olur. */
+  .sheet-wrap {
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .sheet {
+    border-radius: 18px;
+    max-height: 85dvh;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+    animation-name: pop-in;
+  }
+
+  .sheet.tall {
+    min-height: 0;
+  }
+
+  .sheet-wrap.closing .sheet {
+    animation-name: pop-out;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-out {
+  to {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+/* Fareyle gezerken hangi satıra tıklanacağı belli olsun. */
+@media (hover: hover) {
+  .row:hover,
+  .card-body:hover,
+  .big-card:hover,
+  .grid tbody tr:hover td {
+    background-color: var(--press);
+  }
+
+  .grid tbody tr:hover .row-open {
+    color: var(--accent);
+  }
+}
+
+/* Başlıktaki beyaz kalp açık zeminde kaybolmasın: ince bir kontur gölgesi. */
+.heart {
+  display: inline-block;
+  filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 55%)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 18%));
+}
+
+@media (prefers-color-scheme: dark) {
+  .heart {
+    filter: none;
   }
 }

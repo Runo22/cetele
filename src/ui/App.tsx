@@ -45,7 +45,7 @@ export function App() {
 function Setup() {
   return (
     <main class="login">
-      <h1>the us list 🤍</h1>
+      <h1 class="brand">the us list <span class="heart">🤍</span></h1>
       <p>Kurulum tamamlanmamış: <code>vault.json</code> yok.</p>
       <p class="muted small">
         README'deki adımlarla vault'u üretip <code>public/vault.json</code> olarak yükle. Yüklediysen GitHub Pages kaynağının
