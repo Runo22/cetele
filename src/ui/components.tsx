@@ -9,6 +9,8 @@ import type { Target } from "../data/ops";
 // ---------- ikonlar ----------
 
 const ICONS = {
+  shuffle: <path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.5 5-3.6M14 9.5C15.5 7.3 16.5 6 18 6h3m-3-3 3 3-3 3" />,
+  star: <path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9Z" />,
   back: <path d="M15 5l-7 7 7 7" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
@@ -58,24 +60,37 @@ export function SafeLink({ url, children }: { url: string; children?: ComponentC
 
 export function Sheet(props: { title?: string; onClose: () => void; children: ComponentChildren; tall?: boolean }) {
   const [closing, setClosing] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const finish = useRef(props.onClose);
+  finish.current = props.onClose;
   const close = () => {
+    if (timer.current !== undefined) return;
     setClosing(true);
-    setTimeout(props.onClose, 180);
+    timer.current = setTimeout(() => finish.current(), 180);
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const app = document.getElementById("app");
+    const opener = document.activeElement;
     const k = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", k);
     document.body.classList.add("no-scroll");
+    if (app) app.inert = true;
+    if (!dialog.current?.contains(document.activeElement))
+      (dialog.current?.querySelector<HTMLElement>("[autofocus]") ?? dialog.current)?.focus({ preventScroll: true });
     return () => {
+      clearTimeout(timer.current);
       window.removeEventListener("keydown", k);
       document.body.classList.remove("no-scroll");
+      if (app) app.inert = false;
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
   // body'ye taşınır: üst çubuktaki backdrop-filter / sticky, fixed alt sayfayı içine hapsetmesin.
   return createPortal(
     <div class={`sheet-wrap${closing ? " closing" : ""}`}>
       <div class="sheet-backdrop" onClick={close} />
-      <div class={`sheet${props.tall ? " tall" : ""}`} role="dialog" aria-modal="true" aria-label={props.title}>
+      <div class={`sheet${props.tall ? " tall" : ""}`} ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={props.title}>
         {props.title && (
           <div class="sheet-head">
             <h2>{props.title}</h2>
@@ -258,6 +273,7 @@ export function AutoTextarea(props: {
 export function CommentsBlock({ comments, people, me, target }: { comments: Comments; people: Person[]; me: PersonId; target: Target }) {
   const [text, setText] = useState(comments[me] ?? "");
   const sent = useRef(comments[me] ?? "");
+  const draft = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const editing = useRef(false);
   useEffect(() => {
@@ -268,11 +284,16 @@ export function CommentsBlock({ comments, people, me, target }: { comments: Comm
   }, [comments[me]]);
   const send = (v: string) => {
     clearTimeout(timer.current);
+    draft.current = null;
     if (v === sent.current) return;
     sent.current = v;
     void dispatch({ type: "setComment", target, by: me, text: v });
   };
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // iOS geri hareketinde textarea, blur olayı gelmeden kaldırılabilir.
+  useLayoutEffect(() => () => {
+    clearTimeout(timer.current);
+    if (draft.current !== null) send(draft.current);
+  }, []);
   const meName = people.find((p) => p.id === me)?.name ?? me;
   return (
     <section class="block">
@@ -286,13 +307,14 @@ export function CommentsBlock({ comments, people, me, target }: { comments: Comm
           value={text}
           onInput={(v) => {
             editing.current = true;
+            draft.current = v;
             setText(v);
             clearTimeout(timer.current);
             timer.current = setTimeout(() => send(v), 800);
           }}
           onBlur={() => {
             editing.current = false;
-            send(text);
+            send(draft.current ?? text);
           }}
         />
       </label>
