@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { logout, useApp, type AppState } from "../data/store";
+import { watchlist } from "../data/watchlist";
 import { lastRatedDate } from "../data/ratings";
 import type { ListFile } from "../data/types";
 import { Icon, Sheet, confirmAction, norm, relativeDay } from "./components";
@@ -30,12 +31,12 @@ interface Hit {
   sub: string;
 }
 
-function search(s: AppState, q: string): Hit[] {
+function search(s: AppState, lists: ListFile[], q: string): Hit[] {
   const n = norm(q.trim());
   if (!n) return [];
   const hits: Hit[] = [];
   const has = (...xs: string[]) => xs.some((x) => norm(x).includes(n));
-  for (const l of Object.values(s.lists)) {
+  for (const l of lists) {
     if (has(l.title, l.place.name, l.place.branch, l.place.city, l.description, ...l.tags))
       hits.push({ key: `l:${l.id}`, route: { name: "list", id: l.id, itemId: null }, emoji: l.emoji, title: l.title, sub: placeText(l) || "Liste" });
     for (const it of l.items)
@@ -68,13 +69,17 @@ export function Home() {
   const planned = s.activities.items.filter((a) => a.status === "planned").length;
   const done = s.activities.items.length - planned;
   const lists = useMemo(
-    () =>
-      Object.values(s.lists)
+    () => {
+      const all = Object.values(s.lists);
+      const movies = watchlist(s.lists);
+      if (s.loaded && !s.lists[movies.id]) all.push(movies);
+      return all
         .map((l) => ({ l, last: lastActivity(l) }))
-        .sort((a, b) => b.last.localeCompare(a.last) || a.l.title.localeCompare(b.l.title, "tr")),
-    [s.lists],
+        .sort((a, b) => b.last.localeCompare(a.last) || a.l.title.localeCompare(b.l.title, "tr"));
+    },
+    [s.lists, s.loaded],
   );
-  const hits = useMemo(() => search(s, q), [s.lists, s.activities, q]);
+  const hits = useMemo(() => search(s, lists.map(({ l }) => l), q), [lists, s.activities, s.meta, q]);
   const me = peopleOf(s).find((p) => p.id === s.person);
 
   return (
@@ -124,7 +129,6 @@ export function Home() {
           <h2 class="section">Listeler</h2>
           <ul class="rows">
             {!s.loaded && lists.length === 0 && <li class="empty">Yükleniyor…</li>}
-            {s.loaded && lists.length === 0 && <li class="empty">Henüz liste yok. Sağ alttaki + ile başla.</li>}
             {lists.map(({ l, last }) => (
               <li key={l.id}>
                 <a class="row" href={href({ name: "list", id: l.id, itemId: null })}>

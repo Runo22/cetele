@@ -1619,3 +1619,21 @@ details.block {
     filter: none;
   }
 }
+
+.watch-status > .field:first-child {
+  flex: 1.5;
+}
+
+.watch-tools {
+  flex-wrap: wrap;
+}
+
+.watch-tools > .field {
+  min-width: 176px;
+}
+
+@media (max-width: 359px) {
+  .watch-status {
+    display: grid;
+  }
+}

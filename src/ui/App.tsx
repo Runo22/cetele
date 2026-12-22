@@ -1,3 +1,5 @@
+import { watchlist } from "../data/watchlist";
+import { WatchlistView } from "./WatchlistView";
 import { useRegisterSW } from "virtual:pwa-register/preact";
 import { useApp } from "../data/store";
 import { ActivityDetail } from "./ActivityDetail";
@@ -27,9 +29,13 @@ export function App() {
       case "activity":
         screen = <ActivityDetail key={route.id} id={route.id} />;
         break;
-      case "list":
-        screen = <ListView key={route.id} id={route.id} itemId={route.itemId} />;
+      case "list": {
+        const movies = watchlist(s.lists);
+        screen = route.id === movies.id
+          ? <WatchlistView list={movies} itemId={route.itemId} />
+          : <ListView key={route.id} id={route.id} itemId={route.itemId} />;
         break;
+      }
       case "listSettings":
         screen = <ListSettings key={route.id} id={route.id} />;
         break;
