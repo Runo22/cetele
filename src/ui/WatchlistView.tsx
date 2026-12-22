@@ -1,99 +1,180 @@
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { nowIso, today } from "../data/ids";
 import { latestRating } from "../data/ratings";
 import { dispatch, useApp } from "../data/store";
 import type { Item, ListFile, Person } from "../data/types";
-import { pickTonight, statuses, watchItem, type WatchStatus } from "../data/watchlist";
-import { CommentsBlock, EditText, Icon, Segmented, Select, Sheet, Toggle, TopBar, confirmAction } from "./components";
+import {
+  firstGroup, nextEpisode, pickTonight, statuses, watchGroups, watchItem, watchScore,
+  watchStatus, type WatchFilter, type WatchStatus,
+} from "../data/watchlist";
+import { CommentsBlock, EditText, Icon, Segmented, Select, Sheet, Toggle, TopBar, confirmAction, norm } from "./components";
 import { emptyComments, peopleOf } from "./people";
 import { go, href } from "./router";
 import { StatusBadge } from "./Status";
 
 const kinds = ["Film", "Dizi"].map((value) => ({ value, label: value }));
-type Filter = WatchStatus | "favorites";
 const filters = [...statuses, { value: "favorites" as const, label: "Favorilerimiz" }];
+const empty = {
+  planned: "İzlemek istediğiniz bir film veya dizi ekleyin.",
+  watching: "Bir yapıma başlayınca durumunu “İzliyoruz” olarak değiştirin.",
+  watched: "Bitirdiğiniz yapımları “İzlediklerimiz” olarak işaretleyin.",
+  favorites: "Bir yapımın yanındaki yıldıza dokunarak favorilere ekleyin.",
+};
 
 export function WatchlistView({ list, itemId }: { list: ListFile; itemId: string | null }) {
   const s = useApp();
   const people = peopleOf(s);
-  const [filter, setFilter] = useState<Filter>("planned");
-  const [adding, setAdding] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [kind, setKind] = useState("Film");
-  const [status, setStatus] = useState<WatchStatus>("planned");
-  const rows = list.items.filter((it) => filter === "favorites" ? it.values.favorite : it.values.status === filter).reverse();
+  const groups = watchGroups(list.items);
   const selected = list.items.find((it) => it.id === itemId);
+  const [choice, setChoice] = useState<string | null>(null);
+  const suggestion = groups.planned.find((it) => it.id === choice);
+  const [tab, setTab] = useState<WatchFilter | null>(null);
+  const filter = tab ?? (selected ? watchStatus(selected) : firstGroup(groups));
+  const [adding, setAdding] = useState(false);
+  const opened = useRef<string | null>(null);
   const route = { name: "list" as const, id: list.id, itemId: null };
-  const close = () => go(route, true);
-  const add = async (e: SubmitEvent) => {
-    e.preventDefault();
-    const fields = new FormData(e.currentTarget as HTMLFormElement);
-    const title = String(fields.get("title") ?? "").trim();
-    if (!title || !s.person || !s.meta || busy) return;
-    setBusy(true);
-    try {
-      const item = watchItem(list, title, kind, String(fields.get("genre") ?? ""), s.person, emptyComments(people), status);
-      // İki cihaz aynı anda başlarsa createList mevcut dosyayı korur, addItem her ikisini de ekler.
-      if (!s.lists[list.id]) await dispatch({ type: "createList", list: { ...list, createdAt: nowIso() } });
-      await dispatch({ type: "addItem", listId: list.id, items: [item] });
-      setAdding(false);
-      setFilter(status);
-    } finally {
-      setBusy(false);
+  const open = (it: Item) => {
+    opened.current = it.id;
+    setTab(filter);
+    go({ ...route, itemId: it.id });
+  };
+  useEffect(() => {
+    if (!itemId) opened.current = null;
+  }, [itemId]);
+  const close = () => {
+    if (itemId && itemId === opened.current) history.back();
+    else {
+      setTab(filter);
+      go(route, true);
     }
   };
+  const suggest = () => setChoice(pickTonight(groups.planned, suggestion?.id)?.id ?? null);
 
   return (
-    <div class="page">
+    <div class="page watch">
       <TopBar title={list.title} back={href({ name: "home" })} right={<StatusBadge />} />
-      <div class="toolbar watch-tools">
-        <Select<Filter> label="Liste" options={filters} value={filter} onChange={setFilter} />
-        <button type="button" class="btn small" disabled={!list.items.some((it) => it.values.status === "planned")}
-          onClick={() => {
-            const choice = pickTonight(list.items);
-            if (choice) go({ ...route, itemId: choice.id });
-          }}>Bu akşam ne izlesek?</button>
+      <div class="watch-filters" role="group" aria-label="Listeler">
+        {filters.map(({ value, label }) => (
+          <button type="button" key={value} aria-pressed={filter === value} onClick={() => setTab(value)}>
+            {label} <span>{groups[value].length}</span>
+          </button>
+        ))}
       </div>
+      {groups.planned.length > 0 && (
+        <div class="pad">
+          <button type="button" class="btn watch-pick" onClick={suggest}>
+            <Icon name="shuffle" />Bu akşam ne izlesek?
+          </button>
+        </div>
+      )}
       <ul class="rows">
-        {!rows.length && <li class="empty">{filter === "favorites" ? "Henüz favorimiz yok." : "Bu liste boş. + ile ekleyebilirsin."}</li>}
-        {rows.map((it) => {
+        {!groups[filter].length && <li class="empty" role="status">
+          {!s.loaded && !s.meta ? "Yükleniyor…" : empty[filter]}
+        </li>}
+        {groups[filter].map((it) => {
           const v = it.values;
           const author = people.find((p) => p.id === v["added-by"]);
-          const info = [v.genre, v.kind === "Dizi" && v.season && "S" + v.season,
-            v.kind === "Dizi" && v.episode && "B" + v.episode, author?.name];
+          const series = v.kind === "Dizi";
+          const info = [
+            series && v.season && v.season + ". sezon", series && v.episode && v.episode + ". bölüm",
+            filter === "favorites" && statuses.find((x) => x.value === watchStatus(it))?.label,
+            v.genre, author?.name,
+          ];
+          const score = watchScore(it, people);
           return (
-            <li key={it.id}>
-              <a class="row" href={href({ ...route, itemId: it.id })}>
-                <span class="row-emoji" aria-label={String(v.kind)}>{v.kind === "Dizi" ? "📺" : "🎬"}</span>
+            <li key={it.id} class="watch-row">
+              <button class="row" type="button" onClick={() => open(it)} aria-haspopup="dialog">
+                <span class="row-emoji" role="img" aria-label={String(v.kind)}>{series ? "📺" : "🎬"}</span>
                 <span class="row-main">
-                  <span class="row-title">{it.title}{v.favorite ? " ★" : ""}</span>
+                  <span class="row-title">{it.title}</span>
                   <span class="row-sub">{info.filter(Boolean).join(" · ")}</span>
+                  {score && <span class="watch-score">{score}</span>}
                 </span>
-              </a>
+              </button>
+              <button class="watch-star" type="button" aria-pressed={v.favorite === true}
+                aria-label={it.title + (v.favorite ? " favorilerden çıkar" : " favorilere ekle")} onClick={() => void dispatch({
+                  type: "patchItem", listId: list.id, itemId: it.id, patch: { values: { favorite: !v.favorite } },
+                })}><Icon name="star" /></button>
             </li>
           );
         })}
       </ul>
-      <button type="button" class="fab" aria-label="Film veya dizi ekle" disabled={!s.meta} onClick={() => {
-        setStatus(filter === "favorites" ? "planned" : filter);
-        setKind("Film");
-        setAdding(true);
-      }}><Icon name="plus" /></button>
-      {adding && (
-        <Sheet title="Film veya dizi ekle" onClose={() => setAdding(false)}>
-          <form class="form" onSubmit={add}>
-            <Segmented label="Yapım" options={kinds} value={kind} onChange={setKind} />
-            <label class="field">Ad<input name="title" required pattern=".*\S.*" /></label>
-            <label class="field">Tür<input name="genre" placeholder="Örn. komedi" /></label>
-            <Select<WatchStatus> label="Durum" options={statuses} value={status} onChange={setStatus} />
-            <button class="btn primary" type="submit" disabled={busy}>Ekle</button>
-          </form>
+      <button type="button" class="fab" aria-label="Film veya dizi ekle" disabled={!s.meta}
+        onClick={() => setAdding(true)}><Icon name="plus" /></button>
+      {adding && <AddWatchItem list={list} people={people} initial={filter === "favorites" ? "planned" : filter}
+        onClose={() => setAdding(false)} onAdded={(status) => { setTab(status); setAdding(false); }} />}
+      {suggestion && (
+        <Sheet title="Bu akşam ne izlesek?" onClose={() => setChoice(null)}>
+          <div class="watch-suggestion">
+            <div role="status" aria-live="polite" aria-atomic="true">
+              <h3>{suggestion.title}</h3>
+              <p class="muted">{[suggestion.values.kind, suggestion.values.genre].filter(Boolean).join(" · ")}</p>
+            </div>
+            <button type="button" class="btn primary" onClick={() => {
+              void dispatch({ type: "patchItem", listId: list.id, itemId: suggestion.id, patch: { values: { status: "watching" } } });
+              setChoice(null);
+              setTab("watching");
+            }}>İzlemeye başla</button>
+            {groups.planned.length > 1 && <button type="button" class="btn" onClick={suggest}>Başka öner</button>}
+          </div>
         </Sheet>
       )}
       {selected && <WatchDetail key={selected.id} item={selected} listId={list.id} people={people} me={s.person!}
-        onClose={close} onMove={setFilter} />}
+        onClose={close} onMove={setTab} />}
       {itemId && !selected && s.loaded && <Sheet title="Bulunamadı" onClose={close}>Bu yapım silinmiş olabilir.</Sheet>}
     </div>
+  );
+}
+
+function AddWatchItem({ list, people, initial, onClose, onAdded }: {
+  list: ListFile; people: Person[]; initial: WatchStatus; onClose: () => void; onAdded: (status: WatchStatus) => void;
+}) {
+  const s = useApp();
+  const [kind, setKind] = useState("Film");
+  const [name, setName] = useState("");
+  const [status, setStatus] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const title = name.trim();
+  const duplicate = title && list.items.find((it) => it.values.kind === kind && norm(it.title.trim()) === norm(title));
+  const add = async (e: SubmitEvent) => {
+    e.preventDefault();
+    if (!title || !s.person || !s.meta || busy) return;
+    const fields = new FormData(e.currentTarget as HTMLFormElement);
+    setBusy(true);
+    try {
+      const item = watchItem(list, title, kind, String(fields.get("genre") ?? ""), s.person, emptyComments(people), status);
+      for (const key of ["season", "episode"]) {
+        if (fields.get(key)) item.values[key] = Number(fields.get(key));
+      }
+      // Eşzamanlı ilk eklemeler aynı dosyaya ayrı işlemlerle yazılır.
+      if (!s.lists[list.id]) await dispatch({ type: "createList", list: { ...list, createdAt: nowIso() } });
+      await dispatch({ type: "addItem", listId: list.id, items: [item] });
+      onAdded(status);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet title="Film veya dizi ekle" onClose={onClose}>
+      <form class="form" onSubmit={add}>
+        <Segmented label="Yapım" options={kinds} value={kind} onChange={setKind} />
+        <label class="field">Ad<input name="title" required value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>
+        {duplicate && (
+          <div role="status" class="hint">
+            Bu {kind === "Dizi" ? "dizi" : "film"} zaten “{statuses.find((x) => x.value === watchStatus(duplicate))?.label}” listesinde.
+          </div>
+        )}
+        <label class="field">Tür (isteğe bağlı)<input name="genre" placeholder="Örn. komedi" /></label>
+        <Select<WatchStatus> label="Durum" options={statuses} value={status} onChange={setStatus} />
+        {kind === "Dizi" && status === "watching" && (
+          <div class="row-2">
+            <label class="field">Sezon<input name="season" type="number" inputMode="numeric" min="1" step="1" /></label>
+            <label class="field">Bölüm<input name="episode" type="number" inputMode="numeric" min="1" step="1" /></label>
+          </div>
+        )}
+        <button class="btn primary" type="submit" disabled={!title || busy}>{duplicate ? "Yine de ekle" : "Ekle"}</button>
+      </form>
+    </Sheet>
   );
 }
 
@@ -109,7 +190,7 @@ function WatchDetail({ item, listId, people, me, onClose, onMove }: {
       <div class="stack">
         <section class="block">
           <div class="row-2 watch-status">
-            <Select<WatchStatus> label="Durum" value={v.status as WatchStatus} options={statuses}
+            <Select<WatchStatus> label="Durum" value={watchStatus(item)} options={statuses}
               onChange={(status) => { patch({ status }); onMove(status); }} />
             <Select label="Yapım" options={kinds} value={String(v.kind)} onChange={(kind) => patch({ kind })} />
           </div>
@@ -127,6 +208,11 @@ function WatchDetail({ item, listId, people, me, onClose, onMove }: {
                 </label>
               ))}
             </div>
+          )}
+          {v.kind === "Dizi" && watchStatus(item) === "watching" && (
+            <button type="button" class="btn watch-advance" onClick={() => patch({ episode: nextEpisode(item) })}>
+              {nextEpisode(item)}. bölüme geç
+            </button>
           )}
           <Toggle label="Favori" checked={v.favorite === true} onChange={(favorite) => patch({ favorite })} />
         </section>
@@ -154,12 +240,15 @@ function WatchDetail({ item, listId, people, me, onClose, onMove }: {
           </div>
         </section>
         <CommentsBlock target={target} people={people} me={me} comments={item.comments} />
-        <section class="block">
-          <EditText label="Ad" value={item.title} required onSave={(title) =>
-            void dispatch({ type: "patchItem", listId, itemId: item.id, patch: { title } })} />
-          <EditText label="Tür" value={String(v.genre ?? "")} onSave={(genre) => patch({ genre })} />
-          {author && <p class="muted small">Ekleyen: {author.name}</p>}
-        </section>
+        <details class="block fold">
+          <summary>Yapım bilgileri</summary>
+          <div class="fold-body">
+            <EditText label="Ad" value={item.title} required onSave={(title) =>
+              void dispatch({ type: "patchItem", listId, itemId: item.id, patch: { title } })} />
+            <EditText label="Tür" value={String(v.genre ?? "")} onSave={(genre) => patch({ genre })} />
+            {author && <p class="muted small">Ekleyen: {author.name}</p>}
+          </div>
+        </details>
         <button type="button" class="btn danger" onClick={() => {
           if (confirmAction('“' + item.title + '” puanları ve yorumlarıyla silinsin mi?')) {
             void dispatch({ type: "deleteItem", listId, itemId: item.id });

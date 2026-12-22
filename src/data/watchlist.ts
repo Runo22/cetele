@@ -1,5 +1,6 @@
 import { newItemId, nowIso, uniqueId } from "./ids";
-import type { Item, ListFile, PersonId } from "./types";
+import { average, fmtScore, latestRating } from "./ratings";
+import type { Item, ListFile, Person, PersonId } from "./types";
 
 const ID = "cetele-sinema";
 const TAG = "film-dizi-v1";
@@ -41,7 +42,39 @@ export function watchItem(list: ListFile, title: string, kind: string, genre: st
   };
 }
 
-export function pickTonight(items: Item[]): Item | undefined {
-  const planned = items.filter((it) => it.values.status === "planned");
+export function pickTonight(items: Item[], skipId?: string): Item | undefined {
+  const planned = items.filter((it) => watchStatus(it) === "planned" && it.id !== skipId);
   return planned[Math.floor(Math.random() * planned.length)];
+}
+
+export type WatchFilter = WatchStatus | "favorites";
+
+export function watchGroups(items: Item[]): Record<WatchFilter, Item[]> {
+  const groups: Record<WatchFilter, Item[]> = { planned: [], watching: [], watched: [], favorites: [] };
+  for (const it of [...items].reverse()) {
+    groups[watchStatus(it)].push(it);
+    if (it.values.favorite === true) groups.favorites.push(it);
+  }
+  return groups;
+}
+
+export function watchStatus(it: Item): WatchStatus {
+  const status = it.values.status;
+  return status === "watching" || status === "watched" ? status : "planned";
+}
+
+export function firstGroup(groups: ReturnType<typeof watchGroups>): WatchStatus {
+  return statuses.find(({ value }) => groups[value].length)?.value ?? "planned";
+}
+
+export function watchScore(it: Item, people: Person[]): string {
+  const rated = people.filter((p) => latestRating(it.ratings, p.id));
+  const score = average(it.ratings, rated.map((p) => p.id));
+  if (score === null) return "";
+  return (rated.length === 1 ? rated[0]!.name : "Ortalama") + " " + fmtScore(score * 2) + "/10";
+}
+
+export function nextEpisode(it: Item) {
+  const current = it.values.episode;
+  return typeof current === "number" && current > 0 ? current + 1 : 1;
 }

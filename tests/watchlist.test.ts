@@ -3,7 +3,7 @@ import { commitOps } from "../src/data/commit";
 import { mockRepo } from "../src/data/mock";
 import { applyOps, type Op } from "../src/data/ops";
 import { listPath, type ListFile } from "../src/data/types";
-import { pickTonight, watchItem, watchlist } from "../src/data/watchlist";
+import { firstGroup, nextEpisode, pickTonight, watchGroups, watchItem, watchlist, watchScore } from "../src/data/watchlist";
 import { loadFixtures } from "./fixtures";
 import { validateFiles } from "./validate-helper";
 
@@ -57,5 +57,42 @@ describe("Film & Dizi Köşemiz", () => {
       comments: { ada: "Güzel", bora: "Favorim" },
     });
     expect(validateFiles(meta, null, [saved])).toEqual([]);
+  });
+
+  it("ilk dolu listeyi açar, boşken izleyeceklerden başlar", () => {
+    const watched = { ...series, values: { ...series.values, status: "watched" } };
+    expect(firstGroup(watchGroups([]))).toBe("planned");
+    expect(firstGroup(watchGroups([watched]))).toBe("watched");
+    expect(firstGroup(watchGroups([series, watched]))).toBe("watching");
+    expect(firstGroup(watchGroups([series, film]))).toBe("planned");
+  });
+
+  it("favoriyi mevcut durumundan çıkarmadan sayar ve en son ekleneni başa alır", () => {
+    const extra = { ...film, id: "ek", values: { ...film.values, favorite: true } };
+    const groups = watchGroups([film, series, extra]);
+    expect(groups.favorites).toEqual([extra]);
+    expect(groups.planned).toEqual([extra, film]);
+    expect(groups.watching).toEqual([series]);
+  });
+
+  it("başka öner mevcut yapımı ve izlenmeye başlayanları tekrarlamaz", () => {
+    const extra = { ...film, id: "ek" };
+    expect(pickTonight([film, series, extra], film.id)).toBe(extra);
+    expect(pickTonight([film, series], film.id)).toBeUndefined();
+  });
+
+  it("bölümü birden başlatır ve sezonu kendiliğinden değiştirmez", () => {
+    expect(nextEpisode(series)).toBe(1);
+    const progress = { ...series, values: { ...series.values, season: 2, episode: 8 } };
+    expect(nextEpisode(progress)).toBe(9);
+    expect(progress.values.season).toBe(2);
+  });
+
+  it("tek puanı adıyla, iki kişinin son puanlarını ortalamayla gösterir", () => {
+    const ratings = [{ by: "ada", score: 4, date: "2026-01-01" }];
+    expect(watchScore(film, meta.people)).toBe("");
+    expect(watchScore({ ...film, ratings }, meta.people)).toBe("Ada 8/10");
+    ratings.push({ by: "ada", score: 4.5, date: "2026-01-02" }, { by: "bora", score: 5, date: "2026-01-02" });
+    expect(watchScore({ ...film, ratings }, meta.people)).toBe("Ortalama 9,5/10");
   });
 });
