@@ -74,7 +74,20 @@ export function watchScore(it: Item, people: Person[]): string {
   return (rated.length === 1 ? rated[0]!.name : "Ortalama") + " " + fmtScore(score * 2) + "/10";
 }
 
+function positiveNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+export function episodeLabel(it: Item): string {
+  const { kind, season, episode } = it.values;
+  if (kind !== "Dizi") return "";
+  return [
+    positiveNumber(season) && season + ". sezon",
+    positiveNumber(episode) && episode + ". bölüm",
+  ].filter(Boolean).join(" · ");
+}
+
 export function nextEpisode(it: Item) {
   const current = it.values.episode;
-  return typeof current === "number" && current > 0 ? current + 1 : 1;
+  return positiveNumber(current) ? current + 1 : 1;
 }

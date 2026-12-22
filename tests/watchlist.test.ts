@@ -3,7 +3,7 @@ import { commitOps } from "../src/data/commit";
 import { mockRepo } from "../src/data/mock";
 import { applyOps, type Op } from "../src/data/ops";
 import { listPath, type ListFile } from "../src/data/types";
-import { firstGroup, nextEpisode, pickTonight, watchGroups, watchItem, watchlist, watchScore } from "../src/data/watchlist";
+import { episodeLabel, firstGroup, nextEpisode, pickTonight, watchGroups, watchItem, watchlist, watchScore } from "../src/data/watchlist";
 import { loadFixtures } from "./fixtures";
 import { validateFiles } from "./validate-helper";
 
@@ -79,6 +79,28 @@ describe("Film & Dizi Köşemiz", () => {
     const extra = { ...film, id: "ek" };
     expect(pickTonight([film, series, extra], film.id)).toBe(extra);
     expect(pickTonight([film, series], film.id)).toBeUndefined();
+  });
+
+  it("son izlenen bölümü sezon bilgisi olmadan da gösterir", () => {
+    expect(episodeLabel(series)).toBe("");
+    expect(episodeLabel({ ...series, values: { ...series.values, episode: 12 } })).toBe("12. bölüm");
+    expect(episodeLabel({ ...film, values: { ...film.values, season: 2, episode: 5 } })).toBe("");
+  });
+
+  it("bölüm değiştiğinde ve silindiğinde kayıtlı sezonu korur", () => {
+    const update = (episode: number | null): Op => ({
+      type: "patchItem", listId: list.id, itemId: series.id, patch: { values: { episode } },
+    });
+    const saved = applyOps(null, [
+      create, { type: "addItem", listId: list.id, items: [series] },
+      { type: "patchItem", listId: list.id, itemId: series.id, patch: { values: { season: 2, episode: 5 } } },
+      update(6),
+    ]) as ListFile;
+    expect(episodeLabel(saved.items[0]!)).toBe("2. sezon · 6. bölüm");
+    const cleared = applyOps(saved, [update(null)]) as ListFile;
+    expect(episodeLabel(cleared.items[0]!)).toBe("2. sezon");
+    expect(nextEpisode(cleared.items[0]!)).toBe(1);
+    expect(validateFiles(meta, null, [cleared])).toEqual([]);
   });
 
   it("bölümü birden başlatır ve sezonu kendiliğinden değiştirmez", () => {

@@ -1694,6 +1694,28 @@ details.block {
   border-color: transparent;
 }
 
+.watch-episodes {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.watch-episodes legend {
+  padding: 0 0 6px;
+  font-size: .9375rem;
+  font-weight: 700;
+}
+
+.watch-progress {
+  margin: 2px 0;
+  color: color-mix(in srgb, var(--accent) 85%, var(--text));
+  font-size: .875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 .watch-row {
   display: flex;
   align-items: center;
@@ -1759,6 +1781,38 @@ details.block {
 
 .watch-suggestion p {
   margin: 4px 0 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: fade-in 150ms ease-out;
+  }
+
+  .watch-filters button {
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+
+  .watch > .rows,
+  .watch-suggestion h3,
+  .watch-advance span {
+    animation: watch-reveal 180ms ease-out;
+  }
+
+  .watch-star .icon {
+    transition: transform 220ms cubic-bezier(.2, 1.8, .4, 1);
+  }
+
+  .watch-star:active .icon {
+    transform: scale(.8) rotate(-12deg);
+    transition-duration: 70ms;
+  }
+}
+
+@keyframes watch-reveal {
+  from {
+    opacity: .3;
+    transform: translateY(5px);
+  }
 }
 
 @media (min-width: 760px) {

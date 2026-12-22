@@ -4,7 +4,7 @@ import { latestRating } from "../data/ratings";
 import { dispatch, useApp } from "../data/store";
 import type { Item, ListFile, Person } from "../data/types";
 import {
-  firstGroup, nextEpisode, pickTonight, statuses, watchGroups, watchItem, watchScore,
+  episodeLabel, firstGroup, nextEpisode, pickTonight, statuses, watchGroups, watchItem, watchScore,
   watchStatus, type WatchFilter, type WatchStatus,
 } from "../data/watchlist";
 import { CommentsBlock, EditText, Icon, Segmented, Select, Sheet, Toggle, TopBar, confirmAction, norm } from "./components";
@@ -67,7 +67,7 @@ export function WatchlistView({ list, itemId }: { list: ListFile; itemId: string
           </button>
         </div>
       )}
-      <ul class="rows">
+      <ul class="rows" key={filter}>
         {!groups[filter].length && <li class="empty" role="status">
           {!s.loaded && !s.meta ? "Yükleniyor…" : empty[filter]}
         </li>}
@@ -75,8 +75,8 @@ export function WatchlistView({ list, itemId }: { list: ListFile; itemId: string
           const v = it.values;
           const author = people.find((p) => p.id === v["added-by"]);
           const series = v.kind === "Dizi";
+          const progress = episodeLabel(it);
           const info = [
-            series && v.season && v.season + ". sezon", series && v.episode && v.episode + ". bölüm",
             filter === "favorites" && statuses.find((x) => x.value === watchStatus(it))?.label,
             v.genre, author?.name,
           ];
@@ -87,6 +87,7 @@ export function WatchlistView({ list, itemId }: { list: ListFile; itemId: string
                 <span class="row-emoji" role="img" aria-label={String(v.kind)}>{series ? "📺" : "🎬"}</span>
                 <span class="row-main">
                   <span class="row-title">{it.title}</span>
+                  {progress && <span class="watch-progress">Son izlenen: {progress}</span>}
                   <span class="row-sub">{info.filter(Boolean).join(" · ")}</span>
                   {score && <span class="watch-score">{score}</span>}
                 </span>
@@ -107,7 +108,7 @@ export function WatchlistView({ list, itemId }: { list: ListFile; itemId: string
         <Sheet title="Bu akşam ne izlesek?" onClose={() => setChoice(null)}>
           <div class="watch-suggestion">
             <div role="status" aria-live="polite" aria-atomic="true">
-              <h3>{suggestion.title}</h3>
+              <h3 key={suggestion.id}>{suggestion.title}</h3>
               <p class="muted">{[suggestion.values.kind, suggestion.values.genre].filter(Boolean).join(" · ")}</p>
             </div>
             <button type="button" class="btn primary" onClick={() => {
@@ -123,6 +124,30 @@ export function WatchlistView({ list, itemId }: { list: ListFile; itemId: string
         onClose={close} onMove={setTab} />}
       {itemId && !selected && s.loaded && <Sheet title="Bulunamadı" onClose={close}>Bu yapım silinmiş olabilir.</Sheet>}
     </div>
+  );
+}
+
+function EpisodeFields({ item, onSave }: { item?: Item; onSave?: (values: Item["values"]) => void }) {
+  return (
+    <fieldset class="watch-episodes">
+      <legend>Son izlediğimiz bölüm</legend>
+      <div class="row-2">
+        {(["season", "episode"] as const).map((key) => (
+          <label class="field" key={key}>
+            <span class="field-label">{key === "season" ? "Sezon" : "Bölüm"}</span>
+            <input name={key} type="number" min="1" step="1" inputMode="numeric"
+              placeholder={key === "season" ? "Örn. 2" : "Örn. 5"}
+              value={item ? String(item.values[key] ?? "") : undefined}
+              onChange={(e) => {
+                if (!onSave) return;
+                const input = e.currentTarget;
+                if (!input.validity.valid) input.value = String(item?.values[key] ?? "");
+                else onSave({ [key]: input.value ? input.valueAsNumber : null });
+              }} />
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -166,12 +191,7 @@ function AddWatchItem({ list, people, initial, onClose, onAdded }: {
         )}
         <label class="field">Tür (isteğe bağlı)<input name="genre" placeholder="Örn. komedi" /></label>
         <Select<WatchStatus> label="Durum" options={statuses} value={status} onChange={setStatus} />
-        {kind === "Dizi" && status === "watching" && (
-          <div class="row-2">
-            <label class="field">Sezon<input name="season" type="number" inputMode="numeric" min="1" step="1" /></label>
-            <label class="field">Bölüm<input name="episode" type="number" inputMode="numeric" min="1" step="1" /></label>
-          </div>
-        )}
+        {kind === "Dizi" && <EpisodeFields />}
         <button class="btn primary" type="submit" disabled={!title || busy}>{duplicate ? "Yine de ekle" : "Ekle"}</button>
       </form>
     </Sheet>
@@ -194,24 +214,10 @@ function WatchDetail({ item, listId, people, me, onClose, onMove }: {
               onChange={(status) => { patch({ status }); onMove(status); }} />
             <Select label="Yapım" options={kinds} value={String(v.kind)} onChange={(kind) => patch({ kind })} />
           </div>
-          {v.kind === "Dizi" && (
-            <div class="row-2">
-              {(["season", "episode"] as const).map((key) => (
-                <label class="field" key={key}>
-                  <span class="field-label">{key === "season" ? "Sezon" : "Bölüm"}</span>
-                  <input type="number" min="1" step="1" inputMode="numeric" value={String(v[key] ?? "")}
-                    onChange={(e) => {
-                      const input = e.currentTarget;
-                      if (!input.validity.valid) input.value = String(v[key] ?? "");
-                      else patch({ [key]: input.value ? input.valueAsNumber : null });
-                    }} />
-                </label>
-              ))}
-            </div>
-          )}
+          {v.kind === "Dizi" && <EpisodeFields item={item} onSave={patch} />}
           {v.kind === "Dizi" && watchStatus(item) === "watching" && (
             <button type="button" class="btn watch-advance" onClick={() => patch({ episode: nextEpisode(item) })}>
-              {nextEpisode(item)}. bölüme geç
+              <span key={nextEpisode(item)}>{nextEpisode(item)}. bölümü izledik</span>
             </button>
           )}
           <Toggle label="Favori" checked={v.favorite === true} onChange={(favorite) => patch({ favorite })} />
