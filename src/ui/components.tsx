@@ -76,7 +76,8 @@ export function Sheet(props: { title?: string; onClose: () => void; children: Co
     window.addEventListener("keydown", k);
     document.body.classList.add("no-scroll");
     if (app) app.inert = true;
-    if (!dialog.current?.contains(document.activeElement)) dialog.current?.focus({ preventScroll: true });
+    if (!dialog.current?.contains(document.activeElement))
+      (dialog.current?.querySelector<HTMLElement>("[autofocus]") ?? dialog.current)?.focus({ preventScroll: true });
     return () => {
       clearTimeout(timer.current);
       window.removeEventListener("keydown", k);
