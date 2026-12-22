@@ -1783,36 +1783,72 @@ details.block {
   margin: 4px 0 12px;
 }
 
+.watch-advance {
+  position: relative;
+}
+
+.watch-plus {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .page {
-    animation: fade-in 150ms ease-out;
+    animation: fade-in 200ms ease-out;
   }
 
   .watch-filters button {
-    transition: background-color 150ms, border-color 150ms, color 150ms;
+    transition: background-color 180ms, border-color 180ms, color 180ms;
   }
 
-  .watch > .rows,
-  .watch-suggestion h3,
-  .watch-advance span {
-    animation: watch-reveal 180ms ease-out;
+  .watch-row:nth-child(-n+6) {
+    animation: watch-reveal 400ms ease-out backwards;
+  }
+
+  .watch-row:nth-child(2) { animation-delay: 70ms; }
+  .watch-row:nth-child(3) { animation-delay: 140ms; }
+  .watch-row:nth-child(n+4) { animation-delay: 210ms; }
+
+  .watch-suggestion h3 {
+    animation: watch-reveal 480ms cubic-bezier(.2, 1.5, .4, 1);
   }
 
   .watch-star .icon {
-    transition: transform 220ms cubic-bezier(.2, 1.8, .4, 1);
+    transition: transform 560ms cubic-bezier(.25, 1.55, .4, 1);
   }
 
-  .watch-star:active .icon {
-    transform: scale(.8) rotate(-12deg);
-    transition-duration: 70ms;
+  .watch-star[aria-pressed="true"] .icon {
+    transform: rotate(144deg) scale(1.15);
+  }
+
+  .watch-plus {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 10px;
+    top: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--accent-fill);
+    color: white;
+    font-weight: 700;
+    pointer-events: none;
+    animation: watch-gain 950ms ease-out forwards;
   }
 }
 
 @keyframes watch-reveal {
   from {
-    opacity: .3;
-    transform: translateY(5px);
+    opacity: .15;
+    transform: translateY(22px) scale(.96);
   }
+}
+
+@keyframes watch-gain {
+  0% { opacity: 0; transform: translateY(-40%) scale(.5); }
+  25% { opacity: 1; transform: translateY(-105%) scale(1.15); }
+  70% { opacity: 1; transform: translateY(-120%); }
+  100% { opacity: 0; transform: translateY(-170%); }
 }
 
 @media (min-width: 760px) {

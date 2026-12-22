@@ -201,6 +201,7 @@ function AddWatchItem({ list, people, initial, onClose, onAdded }: {
 function WatchDetail({ item, listId, people, me, onClose, onMove }: {
   item: Item; listId: string; people: Person[]; me: string; onClose: () => void; onMove: (v: WatchStatus) => void;
 }) {
+  const [advanced, setAdvanced] = useState<number | null>(null);
   const target = { kind: "item" as const, listId, itemId: item.id };
   const patch = (values: Item["values"]) => void dispatch({ type: "patchItem", listId, itemId: item.id, patch: { values } });
   const v = item.values;
@@ -216,8 +217,15 @@ function WatchDetail({ item, listId, people, me, onClose, onMove }: {
           </div>
           {v.kind === "Dizi" && <EpisodeFields item={item} onSave={patch} />}
           {v.kind === "Dizi" && watchStatus(item) === "watching" && (
-            <button type="button" class="btn watch-advance" onClick={() => patch({ episode: nextEpisode(item) })}>
-              <span key={nextEpisode(item)}>{nextEpisode(item)}. bölümü izledik</span>
+            <button type="button" class="btn watch-advance" onClick={() => {
+              const episode = nextEpisode(item);
+              setAdvanced(episode);
+              patch({ episode });
+            }}>
+              {nextEpisode(item)}. bölümü izledik
+              {advanced !== null && advanced === v.episode && (
+                <span class="watch-plus" key={advanced} aria-hidden="true" onAnimationEnd={() => setAdvanced(null)}>+1</span>
+              )}
             </button>
           )}
           <Toggle label="Favori" checked={v.favorite === true} onChange={(favorite) => patch({ favorite })} />
