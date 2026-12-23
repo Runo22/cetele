@@ -1,25 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs>
     <linearGradient id="bg" x1=".25" y1="0" x2=".75" y2="1">
-      <stop offset="0" stop-color="#ff9b44"/>
-      <stop offset="0.5" stop-color="#fa5e1b"/>
-      <stop offset="1" stop-color="#c73209"/>
+      <stop offset="0" stop-color="#fffaf1"/>
+      <stop offset="1" stop-color="#ffe2c8"/>
     </linearGradient>
-    <linearGradient id="ivory" x1=".25" y1="0" x2=".75" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.5" stop-color="#fff9ef"/>
-      <stop offset="1" stop-color="#ffe3ca"/>
+    <linearGradient id="ink" x1=".25" y1="0" x2=".75" y2="1">
+      <stop offset="0" stop-color="#4e3031"/>
+      <stop offset="1" stop-color="#271719"/>
     </linearGradient>
-    <linearGradient id="tick" x1=".25" y1="0" x2=".75" y2="1">
-      <stop offset="0" stop-color="#e43a0a"/>
-      <stop offset="1" stop-color="#ff7c24"/>
+    <linearGradient id="t" x1=".25" y1="0" x2=".75" y2="1">
+      <stop offset="0" stop-color="#ff9143"/>
+      <stop offset="1" stop-color="#e43806"/>
     </linearGradient>
-    <filter id="lift" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="2.4"/></filter>
   </defs>
   <rect width="100" height="100" rx="22" fill="url(#bg)"/>
   <g id="mark">
-    <path d="M50 79 C46 79 17 57 17 40 C17 22 37 15 50 30 C63 15 83 22 83 40 C83 57 54 79 50 79Z" transform="translate(0 3)" fill="#901d00" opacity=".36" filter="url(#lift)"/>
-    <path d="M50 79 C46 79 17 57 17 40 C17 22 37 15 50 30 C63 15 83 22 83 40 C83 57 54 79 50 79Z" fill="url(#ivory)"/>
-    <path d="M35 48.5 45.5 59 66 38.5" fill="none" stroke="url(#tick)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="rotate(-9 50 50)">
+    <path d="M23 39 Q17 67 27 67 C34 67 41 51 43 39 Q36 72 47 66 Q52 64 59 52 M77 44 C78 31 55 38 62 48 C66 54 79 56 74 63 Q68 70 57 64" stroke="url(#ink)" fill="none" stroke-width="7.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M50 79 C46 79 17 57 17 40 C17 22 37 15 50 30 C63 15 83 22 83 40 C83 57 54 79 50 79Z" fill="url(#t)" transform="translate(54 23) scale(.24) translate(-50 -50)"/>
+    </g>
   </g>
 </svg>
