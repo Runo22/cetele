@@ -191,7 +191,7 @@ Genel:
   - `name`: "the us list 🤍", `short_name`: "the us list", `display: "standalone"`
   - `start_url` ve `scope`: `/cetele/`
   - tema rengi
-- İkonlar: 180 / 192 / 512 PNG + maskable. Microsoft Fluent Emoji "Compass" (MIT, `scripts/assets/`) gece mavisi zeminde; `npm run icons` (`scripts/make-icons.mjs`) SVG'den üretir.
+- İkonlar: turuncu zeminde beyaz kalp ve tik. `npm run icons`, `public/icons/icon.svg` dosyasından 180 / 192 / 512 PNG ve maskable sürümünü üretir.
 - `apple-touch-icon` ve `apple-mobile-web-app-*` meta etiketleri.
 - Service worker sadece uygulama kabuğunu precache'ler. `api.github.com` isteklerini **asla** önbelleğe almaz; veri önbelleği uygulamanın kendi IndexedDB katmanındadır.
 - Yeni sürüm gelince ekranda "Yenile" bildirimi çıkar.
