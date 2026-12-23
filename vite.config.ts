@@ -43,7 +43,7 @@ export default defineConfig({
         start_url: "/cetele/",
         scope: "/cetele/",
         theme_color: "#c2410c",
-        background_color: "#2b5876",
+        background_color: "#faf7f2",
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
